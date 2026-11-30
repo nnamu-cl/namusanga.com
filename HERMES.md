@@ -6,6 +6,17 @@ naru-tailwind-nextjs-personal-portfolio-template-*.zip in repo root, gitignored)
 Original live demo for side-by-side comparison: https://naru.flatheme.net/
 Audience: CTOs, ML infra leads, hiring managers. Work on branch `ghost-rebuild`; `main` untouched.
 
+## Cloudflare bot policy (2026-11-30): policy, ids, before/after and verification in deploy/CLOUDFLARE-BOT-POLICY.md
+Bot Fight Mode and Browser Integrity Check are OFF; plain clients and collectors get 200 outside Africa; verified
+crawlers skip all rules. One rate-limit rule (40 page/API hits per 10 s per IP, block 10 s, HTTP 429/1015; assets
+not counted) and 5 custom rules (verified-bot skip, exploit-path block, /ghost/ managed challenge with the Admin
+API key exempt so theme_deploy.py works, bad-UA-on-writes block, Africa managed challenge). Free plan: 5 custom
+rules (all used), 1 rate-limit rule with block only (no challenge actions), period/timeout 10 s, no regex
+`matches`, cf.threat_score is always 0. Permanent IP block = IP Access Rule via the API (no slot needed):
+POST zones/{zone}/firewall/access_rules/rules {"mode":"block","configuration":{"target":"ip","value":"IP"}}.
+ghost_config.py's staff login is now challenged: use Ghost Admin in a browser, or /etc/hosts to the origin.
+Open: origin 45.77.53.204 answers directly (rules bypassable); managed robots.txt disallows AI crawlers.
+
 ## gpuprops (2026-11-30): GPU property lookup at https://namusanga.com/gpus/ (PUBLIC since 30 Nov, linked, indexable)
 - Static app in gpus/ (see gpus/PLAN.md, gpus/README.md "Published"). Caddy `handle_path /gpus/*` serves
   /opt/namusanga/gpus (volume `./gpus:/srv/gpus:ro` in docker-compose.prod.yml). Ghost untouched.
