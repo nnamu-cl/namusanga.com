@@ -1,0 +1,41 @@
+# Production server only. Caddy terminates TLS (Let's Encrypt) and is the one thing that
+# listens on the public NIC; Ghost and MySQL stay on the compose network.
+#   docker compose -p namusanga -f docker-compose.yml -f docker-compose.prod.yml up -d
+services:
+  ghost:
+    environment:
+      # Ghost emails a code at each new staff login. Until an SMTP provider is set in .env
+      # (MAIL_TRANSPORT=SMTP), the mail cannot arrive, so leave this "false".
+      security__staffDeviceVerification: ${STAFF_DEVICE_VERIFICATION:-false}
+    mem_limit: 512m
+
+  db:
+    # 1 GB VPS: MySQL 8.4 defaults want ~450 MB; this keeps it near 200 MB.
+    command:
+      - --innodb-buffer-pool-size=96M
+      - --innodb-log-buffer-size=8M
+      - --performance-schema=OFF
+      - --max-connections=40
+      - --skip-name-resolve
+    mem_limit: 400m
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - ghost
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_HOST: ${SITE_HOST:-namusanga.com}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./gpus:/srv/gpus:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  caddy-data:
+  caddy-config:

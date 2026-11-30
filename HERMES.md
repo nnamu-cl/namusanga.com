@@ -1,0 +1,89 @@
+# HERMES.md: rebuild progress (sparse; newest first; read this to resume)
+
+Goal: rebuild namusanga.com as a Ghost 6 site (easy long-term publishing) with a custom theme
+ported from the Envato Elements "Naru" personal portfolio template (Nich's pick; licensed zip
+naru-tailwind-nextjs-personal-portfolio-template-*.zip in repo root, gitignored).
+Original live demo for side-by-side comparison: https://naru.flatheme.net/
+Audience: CTOs, ML infra leads, hiring managers. Work on branch `ghost-rebuild`; `main` untouched.
+
+## canitensor (2026-11-30): GPU reference app at https://namusanga.com/gpus/ (PREVIEW, noindex, unlinked)
+- Static app in gpus/ (see gpus/PLAN.md, gpus/README.md). Caddy `handle_path /gpus/*` serves
+  /opt/namusanga/gpus (volume `./gpus:/srv/gpus:ro` in docker-compose.prod.yml). Ghost untouched.
+- Update: edit gpus/data/*, then `gpus/deploy.sh` (build + rsync). `--caddy` only if Caddyfile changed.
+- Go public after Nich's review: drop the noindex header (deploy/Caddyfile) and meta (gpus/src/template.html),
+  `gpus/deploy.sh --caddy`, add nav link in theme/partials/header.hbs.
+- ufw `limit` on 22 refuses SSH after ~6 connections in 30 s; wait a minute and retry.
+
+## State (2026-11-28 ~08:15 UTC)
+- PRODUCTION LIVE: https://namusanga.com on VPS "small-vps" (Vultr 45.77.53.204, Ubuntu 24.04,
+  1 vCPU / 954 MB / 23 GB, 2.3 GB swap). SSH: `ssh -F .ssh/config small-vps` (key in repo
+  .ssh/, gitignored). Stack in /opt/namusanga: docker-compose.yml + docker-compose.prod.yml +
+  Caddyfile + .env (secrets live only there, 0600). Ghost 6.79 + MySQL 8.4 (tuned for 1 GB) +
+  Caddy (Let's Encrypt, auto-renew). Content = copy of dev DB + content volume (11-28 08:04).
+  Ops: `cd /opt/namusanga && docker compose -p namusanga -f docker-compose.yml -f docker-compose.prod.yml <cmd>`.
+  Backups: /etc/cron.d/namusanga-backup 03:30 UTC -> /opt/namusanga/backups (DB gz + content
+  tgz, 14 d). Hardening (deploy/server_harden.sh): key-only SSH, ufw 22(limit)/80/443, fail2ban,
+  unattended-upgrades + 04:00 UTC auto-reboot, sysctl, Docker log rotation.
+  Cloudflare (token in repo .env, zone bc2f67d3...): A apex + www -> 45.77.53.204 PROXIED,
+  SSL Full (strict), min TLS 1.2, Always-HTTPS on. MX/SPF/DKIM/DMARC (Zoho mail) untouched.
+  Theme deploy to prod: `GHOST_API=https://namusanga.com python3 -I deploy/theme_deploy.py`
+  (deploy/.admin-key is valid on prod: same DB). Owner login = same as dev secrets file.
+  Staff device verification OFF (no SMTP yet); admin protected by password only.
+- Dev stack (below) still runs on this box; stop it once Nich no longer needs the tunnel preview.
+- Ghost 6 + MySQL 8.4 run in Docker on this dev box, tunnel only: http://site.tun:2368
+  (admin /ghost; owner login in /root/.hermes/secrets/ghost-dev-owner.txt).
+  Start: `cd deploy && docker compose -p namusanga -f docker-compose.yml -f docker-compose.dev.yml up -d`
+  This host does not resolve site.tun itself; test locally via 172.29.172.1:2368 or
+  Playwright `--host-resolver-rules=MAP site.tun 127.0.0.1`.
+- Content migrated from Jekyll: 2 posts (QMC, psiEngine), pages about/contact/experience/
+  certifications, 5 tags, resume PDF. Old URLs kept (routes.yaml + redirects.yaml).
+- THEME = Naru port, LIVE on dev, gscan 0 errors/0 warnings. Awaiting Nich's review.
+  Templates: home, index (/blog/), post, page, page-contact, work (/work/), tag, error.
+  Home sections: hero + 3 stats (Design settings), work grid (tag:projects), services,
+  logos, experience/certs (partials/resume.hbs, hardcoded), latest writing, email + subscribe.
+  Verified in browser: KaTeX 31/31 rendered, Prism highlighting, 9 toggles, no broken
+  images, no 4xx, no mobile overflow, mobile menu works at 390/768.
+
+## Theme build (theme/)
+- CSS: edit assets/css/src.css or templates, then from theme/:
+  `npx tailwindcss@3.4.17 -c tailwind.config.js -i assets/css/src.css -o assets/css/screen.css --minify`
+  (node via `eval "$(fnm env)"`). screen.css is generated but shipped; never hand-edit it.
+- Deploy: `python3 -I deploy/theme_deploy.py` (zips theme/, uploads, activates).
+- Vendored: assets/vendor/katex 0.16.22, assets/js/prism.js (Prism 1.30 core+c/cpp/python/
+  bash/cmake/glsl/json/yaml/diff), Bootstrap Icons inlined in partials/services.hbs.
+- Contact form has no backend: composes a mailto (assets/js/site.js).
+
+## Scripts (deploy/)
+- theme_deploy.py, ghost_config.py (routes/redirects/settings, staff session),
+  bootstrap_dev.py (done), ghost_admin.py (JWT client; import needs sys.path since -I).
+- Firewall: port 2368 in /usr/local/sbin/caddy-tunnel-only.sh; dnsmasq name site.tun.
+- SELinux host: docker bind mounts need `:Z`; theme is uploaded, not mounted.
+
+## Plan
+1. Nich reviews the LIVE site; iterate on his notes (deploy theme straight to prod).
+2. Delete Jekyll files on the branch; rewrite AGENTS.md/README for Ghost; commit deploy/ +
+   theme/ + HERMES.md; merge ghost-rebuild -> main (GitHub Pages CNAME no longer serves).
+3. SMTP (Zoho, already the mail host) so staff device verification can go back ON; newsletter
+   only if Nich wants one. Stop the dev stack on the big box.
+
+## Open questions for Nich
+- Can HorneSci be named as a current client on the site?
+- Zoho SMTP app password for Ghost transactional mail? (optional)
+- NitroSpark AI has no logo asset (text only on home); supply one if wanted.
+
+## Log
+- 11-28 ~07:55-08:15 UTC: PRODUCTION. Nich chose self-host on a separate small VPS (no
+  Ghost(Pro): custom theme needs the USD 29/mo tier). server_harden.sh run; stack up; dev DB
+  dump + content tar restored; Caddy `email {$ACME_EMAIL}` with empty var crash-looped ->
+  block removed. Cloudflare via API: apex A 31.43.160.6 (Framer) -> 45.77.53.204, www CNAME
+  sites.framer.app -> A 45.77.53.204; grey-cloud first (LE http-01 fails behind the proxy with
+  Always-HTTPS on and no cert), certs issued 08:10, then proxied + Full (strict) + TLS 1.2.
+  Verified via Cloudflare: /, /blog/, /work/, /about/, /ghost/, both posts, sitemap, css 200;
+  www -> apex 301, http -> https 308; redirects.yaml 301s work. Nightly backup ran once.
+- 11-26 ~04:10 UTC: Naru theme built and deployed to dev; fixes after browser audit: About
+  page image (relative path -> uploaded /content/images/2026/11/contact.png), inline-code
+  wrap on mobile, mobile menu toggle moved right (overlapped long name).
+- 11-26 ~04:00 UTC: DESIGN = NARU (Nich's own pick). Light beige #EBE5DC, Lora + Poppins/
+  Open Sans, Tailwind 3. Alaia (dark) REJECTED: "looks generated, not welcoming".
+  Process rule: Nich picks the design from real screenshots before theme code is written.
+- 11-26 ~03:00-04:00 UTC: platform chosen (Ghost), Ghost stack up, content migrated.

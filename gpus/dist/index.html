@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>canitensor: GPU specs and CUDA feature matrix for performance engineers</title>
+<meta name="description" content="Search, filter and compare 16 NVIDIA and AMD GPUs: SM count, sm_XX targets, shared memory, L2, bandwidth, dense tensor rates, TMA, wgmma, tcgen05, FP8, ridge points. Every number links to its NVIDIA or AMD source.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="canitensor: can my GPU do that, and how fast?">
+<meta property="og:description" content="Sourced GPU spec sheet and CUDA feature matrix. Compare up to 4 GPUs side by side.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111'/%3E%3Ctext x='16' y='22' font-size='16' text-anchor='middle' fill='%23EBE5DC' font-family='monospace'%3Ect%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&display=swap" media="print" onload="this.media='all'">
+<style>:root{--bg:#EBE5DC;--ink:#111;--muted:#6b6660;--line:#d6cfc3;--card:#f6f2ea;--amber:#9a5b00;--amber-bg:#fff3d6;--green:#1d6b3a;--red:#8a2a2a;--accent:#111}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Open Sans",sans-serif}
+a{color:inherit}
+h1,h2,h3{font-family:Lora,Georgia,serif;font-weight:600;line-height:1.2;margin:.2em 0 .4em}
+h1{font-size:1.6rem}h2{font-size:1.2rem;margin-top:1.4em}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+.muted{color:var(--muted)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none;font-family:Lora,Georgia,serif;font-weight:600;font-size:1.1rem}
+.mark{background:var(--ink);color:var(--bg);border-radius:6px;padding:2px 6px;font-family:ui-monospace,Menlo,monospace;font-size:.85rem}
+.views a{text-decoration:none;padding:6px 8px;border-radius:6px;font-size:.92rem}
+.views a.on{background:var(--ink);color:var(--bg)}
+.pill{background:var(--amber);color:#fff;border-radius:10px;padding:0 6px;font-size:.75rem;vertical-align:middle}
+main{padding:14px 14px 90px;max-width:1500px;margin:0 auto}
+.lede{color:var(--muted);margin:0 0 12px;max-width:62ch}
+.controls{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+#q{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:1rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:3px 10px;font-size:.85rem;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.9rem}
+select,.btn{font:inherit;font-size:.9rem;padding:5px 9px;border:1px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer;color:inherit;text-decoration:none}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.small{padding:2px 8px;font-size:.8rem}
+details.cols summary{cursor:pointer;padding:5px 9px;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+details.cols{position:relative}
+details.cols[open] div{position:absolute;z-index:4;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-top:4px;display:flex;flex-direction:column;gap:4px;min-width:180px}
+/* cards (phone) */
+.cards{display:grid;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.card .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card .hd a{font-weight:600;text-decoration:none;font-size:1.02rem}
+.card .sub{color:var(--muted);font-size:.85rem}
+.card dl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 10px;margin:8px 0 6px}
+.card dt{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.02em}
+.card dd{margin:0;font-weight:500}
+.flags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.flag{font-size:.72rem;padding:1px 6px;border-radius:4px;border:1px solid var(--line);font-family:ui-monospace,Menlo,monospace}
+.flag.y{background:#dff0e4;border-color:#b9dcc4;color:var(--green)}
+.flag.n{color:var(--muted);text-decoration:line-through;opacity:.7}
+.flag.x{color:var(--muted);opacity:.6}
+/* table (wide) */
+.table-wrap{display:none;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card);max-height:78vh}
+table{border-collapse:separate;border-spacing:0;font-size:.85rem;min-width:100%}
+th,td{padding:6px 9px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:left;vertical-align:top}
+th{position:sticky;top:0;background:#e9e2d6;cursor:pointer;user-select:none;font-weight:600;z-index:2}
+th.on{text-decoration:underline}
+th:first-child,td:first-child{position:sticky;left:0;background:var(--card);z-index:1}
+th:first-child{z-index:3;background:#e9e2d6}
+td:first-child a{font-weight:600;text-decoration:none}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+th.num{text-align:right}
+tr:hover td{background:#f0ebe2}
+/* cells */
+.derived{color:var(--amber);font-style:italic;border-bottom:1px dotted var(--amber);cursor:help}
+.np{color:var(--muted);opacity:.75}
+.na{color:var(--muted);opacity:.5}
+sup.src{font-size:.68em;margin-left:2px}
+sup.src a{color:var(--muted);text-decoration:none}
+sup.src a:hover{text-decoration:underline;color:var(--ink)}
+.yes{color:var(--green);font-weight:600}.no{color:var(--muted)}
+/* detail + compare */
+.kv{width:100%;border-collapse:collapse;font-size:.92rem}
+.kv th,.kv td{position:static;background:transparent;white-space:normal;cursor:default;padding:7px 8px}
+.kv th{width:38%;color:var(--muted);font-weight:500;text-align:left}
+.kv tr.grp th{background:#e9e2d6;color:var(--ink);font-family:Lora,Georgia,serif;font-weight:600;padding-top:10px}
+.kv.cmp th{width:auto;min-width:110px}
+.kv.cmp thead th{position:sticky;top:0;background:#e9e2d6;color:var(--ink);z-index:2;white-space:normal;max-width:160px}
+.kv.cmp th:first-child,.kv.cmp td:first-child{position:sticky;left:0;background:var(--card);z-index:1;min-width:120px;max-width:150px}
+.kv.cmp thead th:first-child{z-index:3;background:#e9e2d6}
+.cmp-wrap{max-height:80vh}
+.kv.cmp td.best{background:#dff0e4}
+.cmp-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.note{background:var(--amber-bg);border-left:3px solid var(--amber);padding:8px 12px;border-radius:6px;margin:10px 0;font-size:.9rem}
+.srcbox{margin-top:16px;font-size:.85rem}
+.srcbox li{margin:3px 0}
+.cmp-bar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--bg);display:flex;gap:8px;align-items:center;padding:8px 12px;z-index:6;flex-wrap:wrap}
+.cmp-bar .btn{border-color:#555}
+#cmp-items{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+#cmp-items span{background:#333;border-radius:12px;padding:2px 10px;font-size:.85rem}
+#cmp-items span b{cursor:pointer;margin-left:6px}
+.foot{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;padding:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;margin-bottom:60px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.hint{font-size:.85rem;color:var(--muted)}
+@media (min-width:900px){
+  .cards{display:none}
+  .table-wrap{display:block}
+  h1{font-size:2rem}
+  .controls{flex-direction:row;flex-wrap:wrap;align-items:center}
+  #q{width:340px}
+}
+@media (max-width:480px){.card dl{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#"><span class="mark">ct</span><span class="word">canitensor</span></a>
+  <nav class="views">
+    <a href="#" data-view="table">Table</a>
+    <a href="#compare" data-view="compare">Compare <span id="cmp-count" class="pill" hidden>0</span></a>
+    <a href="#about" data-view="about">About</a>
+  </nav>
+</header>
+
+<main id="app">
+  <section id="view-table" class="view">
+    <h1>Can my GPU do that, and how fast?</h1>
+    <p class="lede">16 GPUs. SM count, sm_XX and 'a' targets, shared memory, L2, bandwidth, dense tensor rates, TMA / wgmma / tcgen05, derived ridge points. Every number links to the NVIDIA or AMD document it came from.</p>
+    <div class="controls">
+      <input id="q" type="search" placeholder="Search: h100, sm_90, hopper, tma, gddr..." autocomplete="off" aria-label="Search GPUs">
+      <div class="chips" id="arch-chips" aria-label="Filter by architecture"></div>
+      <div class="chips" id="feat-chips" aria-label="Require features"></div>
+      <div class="row">
+        <label>Sort <select id="sort"></select></label>
+        <button id="sort-dir" class="btn" title="Toggle sort direction">desc</button>
+        <details class="cols"><summary>Columns</summary><div id="group-toggles"></div></details>
+        <span id="count" class="muted"></span>
+      </div>
+    </div>
+    <div id="cards" class="cards"></div>
+    <div class="table-wrap"><table id="table"><thead></thead><tbody></tbody></table></div>
+    <p class="legend"><span class="derived">amber italic</span> = derived (hover or tap for how). <span class="np">n/p</span> = not published in any fetched NVIDIA/AMD document; left blank on purpose. <span class="na">n/a</span> = feature or unit absent. <sup class="src">S3</sup> = source; tap to open.</p>
+  </section>
+
+  <section id="view-gpu" class="view" hidden></section>
+  <section id="view-compare" class="view" hidden></section>
+
+  <section id="view-about" class="view" hidden>
+    <h1>About canitensor</h1>
+    <p>A sheet for CUDA performance work: the per-SM numbers, caches, bandwidth, dense tensor rates and the PTX feature matrix (cp.async, mbarrier, FP8, clusters, TMA, wgmma, tcgen05) that otherwise take an afternoon of whitepaper hunting. Named after <a href="https://caniuse.com">caniuse.com</a>: the first question is usually "can I use this instruction on that GPU", the second is "how fast".</p>
+    <h2>Rules of the sheet</h2>
+    <ul>
+      <li>Dense tensor rates only. Where a datasheet prints a sparse figure, the cell holds half of it and is marked derived.</li>
+      <li>Every number carries the id of the document it was read from. Sources are NVIDIA and AMD primary documents (whitepapers, datasheets, product briefs, CUDA and PTX docs); one secondary source (Chips and Cheese for B200 SM count) is labelled as such.</li>
+      <li>Derived cells (amber italic) say how they were computed. Not published is left as n/p, never guessed.</li>
+      <li>GeForce parts: FP16/FP8 tensor with FP32 accumulate is half the FP16-accumulate rate; PRO and data-center parts are full rate.</li>
+    </ul>
+    <h2>Data</h2>
+    <p>Single source of truth is one CSV plus a provenance file, regenerated by one script. Download: <a href="gpus.csv">gpus.csv</a>, <a href="gpus.json">gpus.json</a>, <a href="SOURCES.md">SOURCES.md</a>.</p>
+    <h2>Sources</h2>
+    <ol id="source-list"></ol>
+  </section>
+</main>
+
+<div id="cmp-bar" class="cmp-bar" hidden>
+  <div id="cmp-items"></div>
+  <a id="cmp-go" class="btn primary" href="#compare">Compare</a>
+  <button id="cmp-clear" class="btn">Clear</button>
+</div>
+
+<footer class="foot">
+  <span>canitensor v1, data 2026-11-30. by <a href="https://namusanga.com">Nicholas Namusanga</a>.</span>
+  <span>Spot an error? <a href="https://namusanga.com/contact/">Tell me</a> with the source.</span>
+</footer>
+
+<script id="data" type="application/json">{"generated":"2026-11-30","columns":[{"key":"arch","label":"Architecture (die)","group":"id","kind":"text"},{"key":"cc","label":"Compute capability","group":"id","kind":"text"},{"key":"a_target","label":"'a' target","group":"id","kind":"text"},{"key":"sms","label":"SMs","group":"sm","kind":"num"},{"key":"cores_sm","label":"FP32 cores / SM","group":"sm","kind":"num"},{"key":"tc_gen","label":"Tensor core gen","group":"sm","kind":"text"},{"key":"thr_sm","label":"Max threads / SM","group":"sm","kind":"num"},{"key":"regs","label":"Registers / SM | max per thread","group":"sm","kind":"text"},{"key":"smem_sm","label":"Shared mem / SM (KB)","group":"sm","kind":"num"},{"key":"smem_blk","label":"Shared mem / block (KB)","group":"sm","kind":"num"},{"key":"l1","label":"L1 + shared / SM (KB)","group":"sm","kind":"num"},{"key":"l2","label":"L2 (MB)","group":"mem","kind":"num"},{"key":"l2_per_sm","label":"L2 KB / SM","group":"mem","kind":"num"},{"key":"mem","label":"Memory","group":"mem","kind":"text"},{"key":"bw","label":"Bandwidth (GB/s)","group":"mem","kind":"num"},{"key":"fp32","label":"FP32 (TFLOP/s)","group":"rate","kind":"num"},{"key":"fp64","label":"FP64 (TFLOP/s)","group":"rate","kind":"num"},{"key":"fp64tc","label":"FP64 tensor","group":"rate","kind":"num"},{"key":"tf32","label":"TF32 dense","group":"rate","kind":"num"},{"key":"bf16","label":"FP16/BF16 dense","group":"rate","kind":"num"},{"key":"fp8","label":"FP8 dense","group":"rate","kind":"num"},{"key":"fp4","label":"FP4/FP6 dense","group":"rate","kind":"num"},{"key":"clock","label":"Boost clock (MHz)","group":"board","kind":"num"},{"key":"tdp","label":"TDP (W)","group":"board","kind":"num"},{"key":"nvlink","label":"NVLink (GB/s)","group":"board","kind":"num"},{"key":"pcie","label":"PCIe","group":"board","kind":"text"},{"key":"cp_async","label":"cp.async","group":"feat","kind":"flag"},{"key":"mbarrier","label":"mbarrier","group":"feat","kind":"flag"},{"key":"fp8tc","label":"FP8 tensor cores","group":"feat","kind":"flag"},{"key":"cluster","label":"Clusters / DSMEM","group":"feat","kind":"flag"},{"key":"tma","label":"TMA","group":"feat","kind":"flag"},{"key":"wgmma","label":"wgmma","group":"feat","kind":"flag"},{"key":"tcgen05","label":"tcgen05 / TMEM","group":"feat","kind":"flag"},{"key":"pattern","label":"Peak-GEMM pipeline","group":"text","kind":"text"},{"key":"ridge","label":"BF16 ridge point (FLOP/byte)","group":"derived","kind":"num"},{"key":"tc_per_sm","label":"BF16 TFLOP/s per SM","group":"derived","kind":"num"},{"key":"roofline","label":"Roofline note","group":"text","kind":"text"}],"column_headers":{"arch":"Architecture (die)","cc":"Compute capability / sm_XX","a_target":"Arch-specific 'a' target","sms":"SM count","cores_sm":"FP32 CUDA cores per SM","tc_gen":"Tensor core generation (per SM)","thr_sm":"Max threads per SM","regs":"Registers per SM (32-bit) / max per thread","smem_sm":"Shared memory per SM, max configurable (KB)","smem_blk":"Shared memory per block, max opt-in (KB)","l1":"Combined L1 + shared memory per SM (KB)","l2":"L2 cache (MB)","l2_per_sm":"DERIVED: L2 KB per SM","mem":"Memory type and size","bw":"Memory bandwidth (GB/s)","fp32":"FP32 non-tensor (TFLOP/s)","fp64":"FP64 non-tensor (TFLOP/s)","fp64tc":"FP64 tensor (TFLOP/s)","tf32":"TF32 tensor dense (TFLOP/s)","bf16":"FP16/BF16 tensor dense (TFLOP/s)","fp8":"FP8 tensor dense (TFLOP/s)","fp4":"FP4/FP6 tensor dense (TFLOP/s)","clock":"Boost clock (MHz)","tdp":"TDP / board power (W)","nvlink":"NVLink bandwidth (GB/s, bidirectional)","pcie":"PCIe generation","cp_async":"cp.async (HW memcpy_async)","mbarrier":"mbarrier (HW split arrive/wait, tx-count)","fp8tc":"FP8 tensor cores","cluster":"Thread block clusters / DSMEM","tma":"TMA (cp.async.bulk.tensor)","wgmma":"wgmma (warpgroup MMA)","tcgen05":"tcgen05 / TMEM","pattern":"Typical peak-GEMM pipeline pattern","ridge":"DERIVED: BF16 dense ridge point (FLOP per byte of HBM/GDDR)","tc_per_sm":"DERIVED: BF16 dense tensor TFLOP/s per SM","roofline":"DERIVED: roofline balance note"},"groups":[{"key":"id","label":"Identity"},{"key":"sm","label":"SM resources"},{"key":"mem","label":"Memory"},{"key":"rate","label":"Tensor rates"},{"key":"board","label":"Board"},{"key":"feat","label":"Features"},{"key":"derived","label":"Derived"},{"key":"text","label":"Notes"}],"default_visible":["arch","cc","sms","smem_sm","l2","bw","bf16","fp8","cp_async","cluster","tma","wgmma","tcgen05","ridge"],"sources":{"S1":{"id":"S1","role":"primary","title":"CUDA Programming Guide 5.1 Compute Capabilities (Tables 32-34: features, SM and memory limits per CC)","url":"https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html","final_url":null},"S2":{"id":"S2","role":"primary","title":"CUDA C++ Programming Guide 12.9.2 PDF, Table 28 Technical Specifications per Compute Capability (has CC 7.0 column)","url":"https://docs.nvidia.com/cuda/archive/12.9.2/pdf/CUDA_C_Programming_Guide.pdf","final_url":null},"S3":{"id":"S3","role":"primary, mirror","title":"NVIDIA H100 Tensor Core GPU Architecture whitepaper v1.02 (mirror at ece.lsu.edu; resources.nvidia.com link geo-redirected to nvidia.com/de-de)","url":"https://www.ece.lsu.edu/gp/refs/gtc22-whitepaper-hopper.pdf","final_url":null},"S4":{"id":"S4","role":"primary","title":"NVIDIA A100 Tensor Core GPU Architecture whitepaper (GA100)","url":"https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf","final_url":null},"S5":{"id":"S5","role":"primary","title":"NVIDIA Ampere GA102 GPU Architecture whitepaper v2","url":"https://www.nvidia.com/content/PDF/nvidia-ampere-ga-102-gpu-architecture-whitepaper-v2.pdf","final_url":null},"S6":{"id":"S6","role":"primary","title":"NVIDIA Ada GPU Architecture whitepaper (AD102, AD103, AD104, L40 appendices)","url":"https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf","final_url":null},"S7":{"id":"S7","role":"primary","title":"NVIDIA Turing Architecture whitepaper (TU102/TU104, Tesla T4)","url":"https://images.nvidia.com/aem-dam/en-zz/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf","final_url":null},"S8":{"id":"S8","role":"primary","title":"NVIDIA Tesla V100 / Volta Architecture whitepaper","url":"https://images.nvidia.com/content/volta-architecture/pdf/volta-architecture-whitepaper.pdf","final_url":null},"S9":{"id":"S9","role":"primary","title":"NVIDIA RTX Blackwell PRO GPU Architecture whitepaper v1.1 (GB202, RTX PRO 6000 Blackwell)","url":"https://www.nvidia.cn/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/pdf/NVIDIA-RTX-Blackwell-PRO-GPU-Architecture-v1_1.pdf","final_url":null},"S10":{"id":"S10","role":"primary","title":"NVIDIA Blackwell datasheet (GB200 NVL72 / GB200 NVL4 / HGX B200, Individual Blackwell GPU Specifications table)","url":"https://dam-cdn.nvd.orangelogic.com/AssetLink/01dyp27s6aj4e0483cs5goo15354m438.pdf","final_url":null},"S11":{"id":"S11","role":"primary","title":"CUDA Blackwell Tuning Guide 13.5","url":"https://docs.nvidia.com/cuda/blackwell-tuning-guide/index.html","final_url":null},"S12":{"id":"S12","role":"primary","title":"CUDA Hopper Tuning Guide","url":"https://docs.nvidia.com/cuda/hopper-tuning-guide/index.html","final_url":null},"S13":{"id":"S13","role":"primary","title":"CUDA Ada Tuning Guide","url":"https://docs.nvidia.com/cuda/ada-tuning-guide/index.html","final_url":null},"S14":{"id":"S14","role":"primary","title":"CUDA Ampere Tuning Guide","url":"https://docs.nvidia.com/cuda/ampere-tuning-guide/index.html","final_url":null},"S15":{"id":"S15","role":"primary","title":"CUDA Turing Tuning Guide","url":"https://docs.nvidia.com/cuda/turing-tuning-guide/index.html","final_url":null},"S16":{"id":"S16","role":"primary","title":"CUDA Volta Tuning Guide","url":"https://docs.nvidia.com/cuda/volta-tuning-guide/index.html","final_url":null},"S17":{"id":"S17","role":"primary","title":"PTX ISA 9.5 (release notes + Target ISA Notes for wgmma, tcgen05, cp.async.bulk, mbarrier, clusters)","url":"https://docs.nvidia.com/cuda/parallel-thread-execution/index.html","final_url":null},"S18":{"id":"S18","role":"primary","title":"NVIDIA H100 product page (spec table, sparse figures marked *)","url":"https://www.nvidia.com/en-us/data-center/h100/","final_url":null},"S19":{"id":"S19","role":"primary, mirror","title":"NVIDIA H100 Tensor Core GPU datasheet (SXM / PCIe / NVL columns; mirror at openzeka.com)","url":"https://openzeka.com/wp-content/uploads/2023/12/h100-datasheet-1.pdf","final_url":null},"S20":{"id":"S20","role":"primary","title":"NVIDIA H100 PCIe GPU Product Brief PB-11133-001_v02 (clocks, board power, memory)","url":"https://www.nvidia.com/content/dam/en-zz/Solutions/gtcs22/data-center/h100/PB-11133-001_v01.pdf","final_url":null},"S21":{"id":"S21","role":"primary, mirror","title":"NVIDIA H200 Tensor Core GPU datasheet (mirror at nor-tech.com)","url":"https://nor-tech.com/wp-content/uploads/2025/09/H200-Datasheet-9-15-25.pdf","final_url":null},"S22":{"id":"S22","role":"primary","title":"NVIDIA A100 Tensor Core GPU datasheet (40/80GB PCIe and SXM)","url":"https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/nvidia-a100-datasheet-us-nvidia-1758950-r4-web.pdf","final_url":null},"S23":{"id":"S23","role":"primary","title":"NVIDIA A10 datasheet","url":"https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a10/pdf/a10-datasheet.pdf","final_url":null},"S24":{"id":"S24","role":"primary","title":"NVIDIA A10 Product Brief (clocks, board power)","url":"https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a10/pdf/A10-Product-Brief.pdf","final_url":null},"S25":{"id":"S25","role":"primary","title":"NVIDIA T4 Tensor Core GPU datasheet","url":"https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-t4/t4-tensor-core-datasheet-951643.pdf","final_url":null},"S26":{"id":"S26","role":"primary","title":"NVIDIA V100 datasheet (PCIe / SXM2 columns)","url":"https://images.nvidia.com/content/technologies/volta/pdf/volta-v100-datasheet-update-us-1165301-r5.pdf","final_url":null},"S27":{"id":"S27","role":"primary","title":"NVIDIA L4 Tensor Core GPU datasheet (NVIDIA DAM CDN)","url":"https://dam-cdn.nvd.orangelogic.com/AssetLink/820ri71giuyi0of21d2jokm46e1l81wa.pdf","final_url":null},"S28":{"id":"S28","role":"primary","title":"NVIDIA L4 GPU Accelerator Product Brief PB-11316-001_v01 (clocks, board power)","url":"https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/l4/PB-11316-001_v01.pdf","final_url":null},"S29":{"id":"S29","role":"primary, mirror","title":"NVIDIA L40S datasheet (mirror at pny.com)","url":"https://www.pny.com/en-eu/File%20Library/Professional/DATASHEET/DATA%20CENTER%20CARDS/PNY-NVIDIA-L40S-Datasheet.pdf","final_url":null},"S30":{"id":"S30","role":"primary","title":"NVIDIA RTX PRO 6000 Blackwell Workstation Edition datasheet","url":"https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/workstation-datasheet-blackwell-rtx-pro6000-x-nvidia-us-3519208-web.pdf","final_url":null},"S31":{"id":"S31","role":"primary","title":"AMD Instinct MI300X Accelerator data sheet","url":"https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/data-sheets/amd-instinct-mi300x-data-sheet.pdf","final_url":null},"S32":{"id":"S32","role":"primary","title":"ROCm documentation: AMD GPU specifications table (gfx942 LDS, L2, VGPR file)","url":"https://rocm.docs.amd.com/en/latest/reference/gpu-arch-specs.html","final_url":"https://rocm.docs.amd.com/en/latest/reference/gpu-specs.html"},"S33":{"id":"S33","role":"primary","title":"NVIDIA developer page: CUDA GPUs - compute capability per product","url":"https://developer.nvidia.com/cuda-gpus","final_url":"https://developer.nvidia.com/cuda/gpus"},"S34":{"id":"S34","role":"primary","title":"NVIDIA GB200 NVL72 product page (NVLink 1.8 TB/s per GPU)","url":"https://www.nvidia.com/en-us/data-center/gb200-nvl72/","final_url":null},"S35":{"id":"S35","role":"secondary","title":"Chips and Cheese: Nvidia's B200 (cites NVIDIA Hot Chips 2024 talk: 148 SMs, 126 MB L2, TMEM)","url":"https://chipsandcheese.com/p/nvidias-b200-keeping-the-cuda-juggernaut","final_url":null},"S36":{"id":"S36","role":"primary","title":"NVIDIA GeForce RTX 4090 product page","url":"https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4090/","final_url":null},"S38":{"id":"S38","role":"primary","title":"NVIDIA T4 product page","url":"https://www.nvidia.com/en-us/data-center/tesla-t4/","final_url":null},"S39":{"id":"S39","role":"primary","title":"NVIDIA H200 product page","url":"https://www.nvidia.com/en-us/data-center/h200/","final_url":null},"S40":{"id":"S40","role":"primary","title":"NVIDIA L40S product page","url":"https://www.nvidia.com/en-us/data-center/l40s/","final_url":null},"S41":{"id":"S41","role":"primary","title":"NVIDIA L4 product page","url":"https://www.nvidia.com/en-us/data-center/l4/","final_url":null},"S42":{"id":"S42","role":"primary","title":"NVIDIA A100 product page","url":"https://www.nvidia.com/en-us/data-center/a100/","final_url":null}},"gpus":[{"name":"V100 SXM2","slug":"v100-sxm2","notes":"BF16 column holds the FP16 tensor rate (no BF16 on Volta).","cells":{"arch":{"v":"Volta (GV100)","s":["S8"]},"cc":{"v":"7.0 / sm_70","s":["S3","S17"]},"a_target":{"v":"none","s":["S17"]},"sms":{"v":"80","s":["S8"]},"cores_sm":{"v":"64","s":["S8"]},"tc_gen":{"v":"1st (8/SM)","s":["S8"]},"thr_sm":{"v":"2048","s":["S2","S3"]},"regs":{"v":"64K | 255","s":["S2","S3"]},"smem_sm":{"v":"96","s":["S2","S3","S8"]},"smem_blk":{"v":"96","s":["S2"]},"l1":{"v":"128","s":["S16"]},"l2":{"v":"6","s":["S8"]},"l2_per_sm":{"v":"77","d":"computed from other cells"},"mem":{"v":"HBM2 16/32 GB","s":["S8","S26"]},"bw":{"v":"900","s":["S8","S26"]},"fp32":{"v":"15.7","s":["S8"]},"fp64":{"v":"7.8","s":["S8"]},"fp64tc":{"v":"n/a","s":["S8"],"n":"no FP64 tensor core before Ampere","na":true},"tf32":{"v":"n/a","s":["S4"],"n":"TF32 introduced in A100","na":true},"bf16":{"v":"125","s":["S8"],"n":"FP16 only; no BF16 tensor on Volta"},"fp8":{"v":"n/a","s":["S17"],"na":true},"fp4":{"v":"n/a","na":true},"clock":{"v":"1530","s":["S8"]},"tdp":{"v":"300","s":["S8"]},"nvlink":{"v":"300","s":["S26","S14"]},"pcie":{"v":"Gen3","s":["S26"]},"cp_async":{"v":"no","s":["S1"]},"mbarrier":{"v":"no","s":["S1"]},"fp8tc":{"v":"no","s":["S1","S17"]},"cluster":{"v":"no","s":["S1"]},"tma":{"v":"no","s":["S1"]},"wgmma":{"v":"no","s":["S17"]},"tcgen05":{"v":"no","s":["S17"]},"pattern":{"v":"mma.sync (HMMA m8n8k4) from registers; loads via LDG then STS, register double-buffering","s":["S17"]},"ridge":{"v":"139","d":"computed from other cells"},"tc_per_sm":{"v":"1.56","d":"computed from other cells"},"roofline":{"v":"BF16 GEMM compute-bound only when FLOP/byte > 139: square GEMM needs N > ~400 (N/3 rule, no cache reuse); GEMV, decode attention, elementwise, reductions stay bandwidth-bound","d":"computed from other cells"}}},{"name":"T4","slug":"t4","notes":"","cells":{"arch":{"v":"Turing (TU104)","s":["S7"]},"cc":{"v":"7.5 / sm_75","s":["S33","S17"]},"a_target":{"v":"none","s":["S17"]},"sms":{"v":"40","s":["S7"],"d":"2560 CUDA cores / 64 per SM (Turing WP states 2560 cores, 320 tensor cores for T4)"},"cores_sm":{"v":"64","s":["S7"]},"tc_gen":{"v":"2nd (8/SM)","s":["S7"]},"thr_sm":{"v":"1024","s":["S1"]},"regs":{"v":"64K | 255","s":["S1"]},"smem_sm":{"v":"64","s":["S1","S15"]},"smem_blk":{"v":"64","s":["S1"]},"l1":{"v":"96","s":["S15","S7"]},"l2":{"v":"4","s":["S7"],"n":"TU104 L2 4096 KB"},"l2_per_sm":{"v":"102","d":"computed from other cells"},"mem":{"v":"GDDR6 16 GB","s":["S25"]},"bw":{"v":"300","s":["S25"],"n":"datasheet 300 GB/s; T4 product page says 320+ GB/s; Turing WP says 320 GB/s"},"fp32":{"v":"8.1","s":["S25"]},"fp64":{"v":"0.25","s":["S1","S25"],"d":"FP32:FP64 = 32:1 for CC 7.5 (Table 33)"},"fp64tc":{"v":"n/a","na":true},"tf32":{"v":"n/a","na":true},"bf16":{"v":"65","s":["S25"],"n":"FP16 tensor only"},"fp8":{"v":"n/a","na":true},"fp4":{"v":"n/a","na":true},"clock":{"v":"n/p","n":"not in fetched NVIDIA docs; TechPowerUp returned HTTP 403","np":true},"tdp":{"v":"70","s":["S25","S7"]},"nvlink":{"v":"n/a","s":["S25"],"na":true},"pcie":{"v":"Gen3 x16","s":["S25"]},"cp_async":{"v":"no","s":["S1"]},"mbarrier":{"v":"no","s":["S1"]},"fp8tc":{"v":"no","s":["S1"]},"cluster":{"v":"no","s":["S1"]},"tma":{"v":"no","s":["S1"]},"wgmma":{"v":"no","s":["S17"]},"tcgen05":{"v":"no","s":["S17"]},"pattern":{"v":"ldmatrix + mma.sync m16n8k8/m16n8k16, register double-buffering; INT8 tensor fast path","s":["S17"]},"ridge":{"v":"217","d":"computed from other cells"},"tc_per_sm":{"v":"1.62","d":"computed from other cells"},"roofline":{"v":"BF16 GEMM compute-bound only when FLOP/byte > 217: square GEMM needs N > ~600 (N/3 rule, no cache reuse); GEMV, decode attention, elementwise, reductions stay bandwidth-bound","d":"computed from other cells"}}},{"name":"A100 SXM 80GB","slug":"a100-sxm-80gb","notes":"","cells":{"arch":{"v":"Ampere (GA100)","s":["S4"]},"cc":{"v":"8.0 / sm_80","s":["S33","S17"]},"a_target":{"v":"none","s":["S17"]},"sms":{"v":"108","s":["S4"]},"cores_sm":{"v":"64","s":["S4"]},"tc_gen":{"v":"3rd (4/SM)","s":["S4"]},"thr_sm":{"v":"2048","s":["S1"]},"regs":{"v":"64K | 255","s":["S1"]},"smem_sm":{"v":"164","s":["S1","S14"]},"smem_blk":{"v":"163","s":["S1","S14"]},"l1":{"v":"192","s":["S14"]},"l2":{"v":"40","s":["S4","S14"]},"l2_per_sm":{"v":"379","d":"computed from other cells"},"mem":{"v":"HBM2e 80 GB","s":["S22"]},"bw":{"v":"2039","s":["S22"]},"fp32":{"v":"19.5","s":["S4","S22"]},"fp64":{"v":"9.7","s":["S4"]},"fp64tc":{"v":"19.5","s":["S4"]},"tf32":{"v":"156","s":["S4","S22"]},"bf16":{"v":"312","s":["S4","S22"]},"fp8":{"v":"n/a","s":["S17"],"na":true},"fp4":{"v":"n/a","na":true},"clock":{"v":"1410","s":["S4"]},"tdp":{"v":"400","s":["S22","S4"]},"nvlink":{"v":"600","s":["S22","S4"]},"pcie":{"v":"Gen4","s":["S22"]},"cp_async":{"v":"yes","s":["S1","S14"]},"mbarrier":{"v":"yes (no tx-count)","s":["S1","S17"]},"fp8tc":{"v":"no","s":["S17"]},"cluster":{"v":"no","s":["S1"]},"tma":{"v":"no","s":["S1"]},"wgmma":{"v":"no","s":["S17"]},"tcgen05":{"v":"no","s":["S17"]},"pattern":{"v":"multistage cp.async (LDGSTS) pipeline, ldmatrix, mma.sync m16n8k16; all warps load + compute","s":["S14","S17"]},"ridge":{"v":"153","d":"computed from other cells"},"tc_per_sm":{"v":"2.89","d":"computed from other cells"},"roofline":{"v":"BF16 GEMM compute-bound only when FLOP/byte > 153: square GEMM needs N > ~500 (N/3 rule, no cache reuse); GEMV, decode attention, elementwise, reductions stay bandwidth-bound","d":"computed from other cells"}}},{"name":"A10","slug":"a10","notes":"","cells":{"arch":{"v":"Ampere (GA102)","s":["S23"]},"cc":{"v":"8.6 / sm_86","s":["S33"]},"a_target":{"v":"none","s":["S17"]},"sms":{"v":"72","s":["S23","S24","S5"],"d":"datasheet: 72 RT cores = 1 per SM on GA10x; 31.2 TFLOPS / (2 x 128 x 1.695 GHz) = 71.9"},"cores_sm":{"v":"128","s":["S5"]},"tc_gen":{"v":"3rd (4/SM)","s":["S5"]},"thr_sm":{"v":"1536","s":["S1"]},"regs":{"v":"64K | 255","s":["S1"]},"smem_sm":{"v":"100","s":["S1","S14"]},"smem_blk":{"v":"99","s":["S1"]},"l1":{"v":"128","s":["S5","S14"]},"l2":{"v":"n/p","s":["S5"],"n":"GA102 full die 6144 KB; A10 L2 not stated in fetched NVIDIA docs","np":true},"l2_per_sm":{"v":"n/p","d":"computed from other cells","np":true},"mem":{"v":"GDDR6 24 GB","s":["S23"]},"bw":{"v":"600","s":["S23"]},"fp32":{"v":"31.2","s":["S23"]},"fp64":{"v":"0.49","s":["S1"],"d":"64:1 FP32:FP64 for CC 8.6"},"fp64tc":{"v":"n/a","na":true},"tf32":{"v":"62.5","s":["S37"],"n":"page quotes 62.5 | 125 sparse"},"bf16":{"v":"125","s":["S37"],"n":"page quotes 125 | 250 sparse"},"fp8":{"v":"n/a","na":true},"fp4":{"v":"n/a","na":true},"clock":{"v":"1695","s":["S24"]},"tdp":{"v":"150","s":["S23","S24"]},"nvlink":{"v":"n/a","s":["S23"],"na":true},"pcie":{"v":"Gen4","s":["S23","S24"]},"cp_async":{"v":"yes","s":["S1"]},"mbarrier":{"v":"yes (no tx-count)","s":["S1"]},"fp8tc":{"v":"no","s":["S17"]},"cluster":{"v":"no","s":["S1"]},"tma":{"v":"no","s":["S1"]},"wgmma":{"v":"no","s":["S17"]},"tcgen05":{"v":"no","s":["S17"]},"pattern":{"v":"same as A100: cp.async multistage + mma.sync; smaller smem (100 KB) limits tile depth","s":["S14"]},"ridge":{"v":"208","d":"computed from other cells"},"tc_per_sm":{"v":"1.74","d":"computed from other cells"},"roofline":{"v":"BF16 GEMM compute-bound only when FLOP/byte > 208: square GEMM needs N > ~600 (N/3 rule, no cache reuse); GEMV, decode attention, elementwise, reductions stay bandwidth-bound","d":"computed from other cells"}}},{"name":"L4","slug":"l4","notes":"Nicholas current GPU. Very high ridge point: 300 GB/s GDDR6 vs 121 dense BF16 TFLOP/s.","cells":{"arch":{"v":"Ada (AD104)","s":["S27","S6"]},"cc":{"v":"8.9 / sm_89","s":["S33","S17"]},"a_target":{"v":"none","s":["S17"]},"sms":{"v":"58","s":["S27","S28"],"d":"30.3 TFLOPS / (2 x 128 x 2.040 GHz) = 58.0 SMs; NVIDIA L4 docs do not print SM count"},"cores_sm":{"v":"128","s":["S6"]},"tc_gen":{"v":"4th (4/SM)","s":["S27","S6"]},"thr_sm":{"v":"1536","s":["S1"]},"regs":{"v":"64K | 255","s":["S1","S13"]},"smem_sm":{"v":"100","s":["S1","S13"]},"smem_blk":{"v":"99","s":["S1","S13"]},"l1":{"v":"128","s":["S13"]},"l2":{"v":"n/p","s":["S6"],"n":"AD104 full die 49152 KB (48 MB); L4 L2 not stated in fetched NVIDIA docs","np":true},"l2_per_sm":{"v":"n/p","d":"computed from other cells","np":true},"mem":{"v":"GDDR6 24 GB","s":["S27","S28"]},"bw":{"v":"300","s":["S27","S28"]},"fp32":{"v":"30.3","s":["S27"]},"fp64":{"v":"0.47","s":["S1"],"d":"64:1 FP32:FP64 for CC 8.9"},"fp64tc":{"v":"n/a","na":true},"tf32":{"v":"60","s":["S27"],"d":"datasheet quotes 120 with sparsity; halved"},"bf16":{"v":"121","s":["S27"],"d":"datasheet quotes 242 with sparsity; halved"},"fp8":{"v":"242.5","s":["S27"],"d":"datasheet quotes 485 with sparsity; halved"},"fp4":{"v":"n/a","na":true},"clock":{"v":"2040","s":["S28"]},"tdp":{"v":"72","s":["S27","S28"]},"nvlink":{"v":"n/a","s":["S27"],"na":true},"pcie":{"v":"Gen4 x16","s":["S27","S28"]},"cp_async":{"v":"yes","s":["S1"]},"mbarrier":{"v":"yes (no tx-count)","s":["S1"]},"fp8tc":{"v":"yes","s":["S27","S17"]},"cluster":{"v":"no","s":["S1"]},"tma":{"v":"no","s":["S1"]},"wgmma":{"v":"no","s":["S17"]},"tcgen05":{"v":"no","s":["S17"]},"pattern":{"v":"Ampere-style cp.async multistage + mma.sync; FP8 via mma.sync e4m3/e5m2 (PTX 8.1+ on sm_89)","s":["S17"]},"ridge":{"v":"403","d":"computed from other cells"},"tc_per_sm":{"v":"2.09","d":"computed from other cells"},"roofline":{"v":"BF16 GEMM compute-bound only when FLOP/byte > 403: square GEMM needs N > ~1200 (N/3 rule, no cache reuse); GEMV, decode attention, elementwise, reductions stay bandwidth-bound","d":"computed from other cells"}}},{"name":"L40S","slug":"l40s","notes":"","cells":{"arch":{"v":"Ada (AD102)","s":["S29","S6"]},"cc":{"v":"8.9 / sm_89","s":["S33"]},"a_target":{"v":"none","s":["S17"]},"sms":{"v":"142","s":["S29","S6"],"d":"18176 CUDA cores / 128 per SM; equals L40 table in Ada WP"},"cores_sm":{"v":"128","s":["S6"]},"tc_gen":{"v":"4th (4/SM)","s":["S29"]},"thr_sm":{"v":"1536","s":["S1"]},"regs":{"v":"64K | 255","s":["S1"]},"smem_sm":{"v":"100","s":["S1","S13"]},"smem_blk":{"v":"99","s":["S1","S13"]},"l1":{"v":"128","s":["S13"]},"l2":{"v":"96","s":["S6"],"d":"Ada WP L40 column (same 142-SM AD102 config): 98304 KB; L40S datasheet does not print L2"},"l2_per_sm":{"v":"692","d":"computed from other cells"},"mem":{"v":"GDDR6 48 GB ECC","s":["S29"]},"bw":{"v":"864","s":["S29"]},"fp32":{"v":"91.6","s":["S29","S40"]},"fp64":{"v":"1.43","s":["S1"],"d":"64:1"},"fp64tc":{"v":"n/a","na":true},"tf32":{"v":"183","s":["S29"],"n":"datasheet: 183 | 366 sparse"},"bf16":{"v":"362","s":["S29"],"n":"datasheet: 362.05 | 733 sparse"},"fp8":{"v":"733","s":["S29"],"n":"datasheet: 733 | 1466 sparse"},"fp4":{"v":"n/a","na":true},"clock":{"v":"2520","s":["S29"],"d":"91.6 TFLOPS / (2 x 18176) = 2.52 GHz; not printed in datasheet"},"tdp":{"v":"350","s":["S29","S40"]},"nvlink":{"v":"n/a","s":["S29"],"na":true},"pcie":{"v":"Gen4 x16","s":["S29"]},"cp_async":{"v":"yes","s":["S1"]},"mbarrier":{"v":"yes (no tx-count)","s":["S1"]},"fp8tc":{"v":"yes","s":["S29"]},"cluster":{"v":"no","s":["S1"]},"tma":{"v":"no","s":["S1"]},"wgmma":{"v":"no","s":["S17"]},"tcgen05":{"v":"no","s":["S17"]},"pattern":{"v":"as L4; large 96 MB L2 makes L2-resident tiling effective","s":["S13"]},"ridge":{"v":"419","d":"computed from other cells"},"tc_per_sm":{"v":"2.55","d":"computed from other cells"},"roofline":{"v":"BF16 GEMM compute-bound only when FLOP/byte > 419: square GEMM needs N > ~1300 (N/3 rule, no cache reuse); GEMV, decode attention, elementwise, reductions stay bandwidth-bound","d":"computed from other cells"}}},{"name":"RTX 4090","slug":"rtx-4090","notes":"GeForce: FP8/FP16 tensor with FP32 accumulate is half rate vs FP16 accumulate (Ada WP footnote).","cells":{"arch":{"v":"Ada (AD102)","s":["S6"]},"cc":{"v":"8.9 / sm_89","s":["S33"]},"a_target":{"v":"none","s":["S17"]},"sms":{"v":"128","s":["S6"]},"cores_sm":{"v":"128","s":["S6"]},"tc_gen":{"v":"4th (4/SM)","s":["S6"]},"thr_sm":{"v":"1536","s":["S1"]},"regs":{"v":"64K | 255","s":["S1"]},"smem_sm":{"v":"100","s":["S1","S13"]},"smem_blk":{"v":"99","s":["S1","S13"]},"l1":{"v":"128","s":["S6","S13"]},"l2":{"v":"72","s":["S6"],"n":"73728 KB"},"l2_per_sm":{"v":"576","d":"computed from other cells"},"mem":{"v":"GDDR6X 24 GB","s":["S6"]},"bw":{"v":"1008","s":["S6"]},"fp32":{"v":"82.6","s":["S6","S36"]},"fp64":{"v":"1.29","s":["S1"],"d":"64:1"},"fp64tc":{"v":"n/a","na":true},"tf32":{"v":"82.6","s":["S6"],"n":"WP: 82.6 | 165.2 sparse"},"bf16":{"v":"165.2","s":["S6"],"n":"FP32 accumulate; 330.3 with FP16 accumulate; sparse 2x"},"fp8":{"v":"330.3","s":["S6"],"n":"FP32 accumulate (v2.02 corrected); 660.6 with FP16 accumulate"},"fp4":{"v":"n/a","na":true},"clock":{"v":"2520","s":["S6","S36"]},"tdp":{"v":"450","s":["S6"],"n":"TGP"},"nvlink":{"v":"n/a","s":["S36"],"na":true},"pcie":{"v":"Gen4","s":["S6"]},"cp_async":{"v":"yes","s":["S1"]},"mbarrier":{"v":"yes (no tx-count)","s":["S1"]},"fp8tc":{"v":"yes","s":["S6"]},"cluster":{"v":"no","s":["S1"]},"tma":{"v":"no","s":["S1"]},"wgmma":{"v":"no","s":["S17"]},"tcgen05":{"v":"no","s":["S17"]},"pattern":{"v":"as L4; FP8 tensor with FP32 accumulate runs at half the FP16-accumulate rate on GeForce Ada","s":["S6"]},"ridge":{"v":"164","d":"computed from other cells"},"tc_per_sm":{"v":"1.29","d":"computed from other cells"},"roofline":{"v":"BF16 GEMM compute-bound only when FLOP/byte > 164: square GEMM needs N > ~500 (N/3 rule, no cache reuse); GEMV, decode attention, elementwise, reductions stay bandwidth-bound","d":"computed from other cells"}}},{"name":"RTX 2070 Super Max-Q","slug":"rtx-2070-super-max-q","notes":"Nicholas laptop GPU. Only chip-level facts verified; clock/TDP/TFLOPS left blank (laptop SKU specific).","cells":{"arch":{"v":"Turing (TU104)","s":["S5"]},"cc":{"v":"7.5 / sm_75","s":["S33"]},"a_target":{"v":"none","s":["S17"]},"sms":{"v":"40","s":["S5"],"d":"desktop RTX 2070 Super config (GA102 WP Table 10: TU104, 40 SMs, 2560 cores); Max-Q laptop part not verified"},"cores_sm":{"v":"64","s":["S5","S7"]},"tc_gen":{"v":"2nd (8/SM)","s":["S5"]},"thr_sm":{"v":"1024","s":["S1"]},"regs":{"v":"64K | 255","s":["S1"]},"smem_sm":{"v":"64","s":["S1","S15"]},"smem_blk":{"v":"64","s":["S1"]},"l1":{"v":"96","s":["S15"]},"l2":{"v":"4","s":["S5"],"n":"TU104 4096 KB (desktop 2070 Super table)"},"l2_per_sm":{"v":"102","d":"computed from other cells"},"mem":{"v":"GDDR6 8 GB","s":["S5"],"n":"desktop figure"},"bw":{"v":"448","s":["S5"],"d":"desktop 2070 Super: 14 Gbps x 256-bit; Max-Q not verified"},"fp32":{"v":"n/p","n":"Max-Q boost clock is OEM-dependent; no NVIDIA source fetched","np":true},"fp64":{"v":"n/p","np":true},"fp64tc":{"v":"n/a","na":true},"tf32":{"v":"n/a","na":true},"bf16":{"v":"n/p","n":"FP16 tensor only; depends on Max-Q clock","np":true},"fp8":{"v":"n/a","na":true},"fp4":{"v":"n/a","na":true},"clock":{"v":"n/p","n":"Max-Q clocks vary by laptop; TechPowerUp HTTP 403","np":true},"tdp":{"v":"n/p","n":"Max-Q TGP vary by laptop","np":true},"nvlink":{"v":"n/a","na":true},"pcie":{"v":"Gen3","s":["S7"]},"cp_async":{"v":"no","s":["S1"]},"mbarrier":{"v":"no","s":["S1"]},"fp8tc":{"v":"no","s":["S1"]},"cluster":{"v":"no","s":["S1"]},"tma":{"v":"no","s":["S1"]},"wgmma":{"v":"no","s":["S17"]},"tcgen05":{"v":"no","s":["S17"]},"pattern":{"v":"as T4 (same TU104 SM): ldmatrix + mma.sync, register double-buffering","s":["S17"]},"ridge":{"v":"n/p","d":"computed from other cells","np":true},"tc_per_sm":{"v":"n/p","d":"computed from other cells","np":true},"roofline":{"v":"n/p","d":"computed from other cells","np":true}}},{"name":"RTX 3070","slug":"rtx-3070","notes":"","cells":{"arch":{"v":"Ampere (GA104)","s":["S5"]},"cc":{"v":"8.6 / sm_86","s":["S33"]},"a_target":{"v":"none","s":["S17"]},"sms":{"v":"46","s":["S5"]},"cores_sm":{"v":"128","s":["S5"]},"tc_gen":{"v":"3rd (4/SM)","s":["S5"]},"thr_sm":{"v":"1536","s":["S1"]},"regs":{"v":"64K | 255","s":["S1"]},"smem_sm":{"v":"100","s":["S1","S14"]},"smem_blk":{"v":"99","s":["S1"]},"l1":{"v":"128","s":["S5","S14"]},"l2":{"v":"4","s":["S5"]},"l2_per_sm":{"v":"89","d":"computed from other cells"},"mem":{"v":"GDDR6 8 GB","s":["S5"]},"bw":{"v":"448","s":["S5"]},"fp32":{"v":"20.3","s":["S5"]},"fp64":{"v":"0.32","s":["S1"],"d":"64:1"},"fp64tc":{"v":"n/a","na":true},"tf32":{"v":"20.3","s":["S5"],"n":"WP: 20.3 | 40.6 sparse"},"bf16":{"v":"40.6","s":["S5"],"n":"FP32 accumulate; 81.3 with FP16 accumulate"},"fp8":{"v":"n/a","na":true},"fp4":{"v":"n/a","na":true},"clock":{"v":"1725","s":["S5"]},"tdp":{"v":"220","s":["S5"],"n":"TGP"},"nvlink":{"v":"n/a","s":["S5"],"na":true},"pcie":{"v":"Gen4","s":["S5"]},"cp_async":{"v":"yes","s":["S1"]},"mbarrier":{"v":"yes (no tx-count)","s":["S1"]},"fp8tc":{"v":"no","s":["S17"]},"cluster":{"v":"no","s":["S1"]},"tma":{"v":"no","s":["S1"]},"wgmma":{"v":"no","s":["S17"]},"tcgen05":{"v":"no","s":["S17"]},"pattern":{"v":"as A100 but 100 KB smem and FP32-accumulate tensor rate halved on GeForce","s":["S5","S14"]},"ridge":{"v":"91","d":"computed from other cells"},"tc_per_sm":{"v":"0.88","d":"computed from other cells"},"roofline":{"v":"BF16 GEMM compute-bound only when FLOP/byte > 91: square GEMM needs N > ~300 (N/3 rule, no cache reuse); GEMV, decode attention, elementwise, reductions stay bandwidth-bound","d":"computed from other cells"}}},{"name":"H100 SXM","slug":"h100-sxm","notes":"","cells":{"arch":{"v":"Hopper (GH100)","s":["S3"]},"cc":{"v":"9.0 / sm_90","s":["S33","S3"]},"a_target":{"v":"sm_90a (PTX 8.0)","s":["S17"]},"sms":{"v":"132","s":["S3"]},"cores_sm":{"v":"128","s":["S3"]},"tc_gen":{"v":"4th (4/SM)","s":["S3"]},"thr_sm":{"v":"2048","s":["S1","S3"]},"regs":{"v":"64K | 255","s":["S1","S3"]},"smem_sm":{"v":"228","s":["S1","S12","S3"]},"smem_blk":{"v":"227","s":["S1","S12"]},"l1":{"v":"256","s":["S12"]},"l2":{"v":"50","s":["S3","S12"]},"l2_per_sm":{"v":"388","d":"computed from other cells"},"mem":{"v":"HBM3 80 GB","s":["S3","S19"]},"bw":{"v":"3350","s":["S18","S19"],"n":"whitepaper preliminary 3000 GB/s"},"fp32":{"v":"67","s":["S18","S19"],"n":"WP preliminary 60"},"fp64":{"v":"34","s":["S19"]},"fp64tc":{"v":"67","s":["S19"]},"tf32":{"v":"494.5","s":["S19"],"d":"datasheet 989 with sparsity, halved; WP preliminary dense 500"},"bf16":{"v":"989.5","s":["S19"],"d":"datasheet 1979 with sparsity, halved; WP preliminary dense 1000"},"fp8":{"v":"1979","s":["S19"],"d":"datasheet 3958 with sparsity, halved; WP preliminary dense 2000"},"fp4":{"v":"n/a","na":true},"clock":{"v":"1980","s":["S19","S3"],"d":"67 TFLOPS / (2 x 16896 cores) = 1.98 GHz; WP lists clock as Not Finalized"},"tdp":{"v":"700","s":["S19","S3"]},"nvlink":{"v":"900","s":["S18","S19"]},"pcie":{"v":"Gen5","s":["S3","S19"]},"cp_async":{"v":"yes","s":["S1"]},"mbarrier":{"v":"yes + tx-count","s":["S1","S17"]},"fp8tc":{"v":"yes","s":["S3"]},"cluster":{"v":"yes (portable 8, opt-in 16)","s":["S1","S3"]},"tma":{"v":"yes","s":["S1","S12"]},"wgmma":{"v":"yes (sm_90a only)","s":["S17"]},"tcgen05":{"v":"no","s":["S17"]},"pattern":{"v":"warp-specialized: 1 producer warp issues TMA + mbarrier expect_tx; 2 consumer warpgroups run wgmma.mma_async from smem; setmaxnreg rebalances regs; ping-pong","s":["S12","S17"]},"ridge":{"v":"295","d":"computed from other cells"},"tc_per_sm":{"v":"7.5","d":"computed from other cells"},"roofline":{"v":"BF16 GEMM compute-bound only when FLOP/byte > 295: square GEMM needs N > ~900 (N/3 rule, no cache reuse); GEMV, decode attention, elementwise, reductions stay bandwidth-bound","d":"computed from other cells"}}},{"name":"H100 PCIe","slug":"h100-pcie","notes":"","cells":{"arch":{"v":"Hopper (GH100)","s":["S3"]},"cc":{"v":"9.0 / sm_90","s":["S33"]},"a_target":{"v":"sm_90a","s":["S17"]},"sms":{"v":"114","s":["S3"]},"cores_sm":{"v":"128","s":["S3"]},"tc_gen":{"v":"4th (4/SM)","s":["S3"]},"thr_sm":{"v":"2048","s":["S1"]},"regs":{"v":"64K | 255","s":["S1"]},"smem_sm":{"v":"228","s":["S1","S3"]},"smem_blk":{"v":"227","s":["S1"]},"l1":{"v":"256","s":["S12"]},"l2":{"v":"50","s":["S3"]},"l2_per_sm":{"v":"449","d":"computed from other cells"},"mem":{"v":"HBM2e 80 GB","s":["S3","S20"]},"bw":{"v":"2000","s":["S19","S20"]},"fp32":{"v":"51","s":["S19"]},"fp64":{"v":"26","s":["S19"]},"fp64tc":{"v":"51","s":["S19"]},"tf32":{"v":"378","s":["S19"],"d":"756 sparse halved"},"bf16":{"v":"756.5","s":["S19"],"d":"1513 sparse halved"},"fp8":{"v":"1513","s":["S19"],"d":"3026 sparse halved"},"fp4":{"v":"n/a","na":true},"clock":{"v":"1755","s":["S20"]},"tdp":{"v":"350","s":["S20","S19"],"n":"300-350 W configurable; 350 W default"},"nvlink":{"v":"600","s":["S19"],"n":"via NVLink bridge"},"pcie":{"v":"Gen5 x16","s":["S20"]},"cp_async":{"v":"yes","s":["S1"]},"mbarrier":{"v":"yes + tx-count","s":["S1"]},"fp8tc":{"v":"yes","s":["S3"]},"cluster":{"v":"yes","s":["S1"]},"tma":{"v":"yes","s":["S1"]},"wgmma":{"v":"yes (sm_90a)","s":["S17"]},"tcgen05":{"v":"no","s":["S17"]},"pattern":{"v":"as H100 SXM","s":["S12"]},"ridge":{"v":"378","d":"computed from other cells"},"tc_per_sm":{"v":"6.64","d":"computed from other cells"},"roofline":{"v":"BF16 GEMM compute-bound only when FLOP/byte > 378: square GEMM needs N > ~1100 (N/3 rule, no cache reuse); GEMV, decode attention, elementwise, reductions stay bandwidth-bound","d":"computed from other cells"}}},{"name":"H200 SXM","slug":"h200-sxm","notes":"","cells":{"arch":{"v":"Hopper (GH100)","s":["S21"]},"cc":{"v":"9.0 / sm_90","s":["S33"]},"a_target":{"v":"sm_90a","s":["S17"]},"sms":{"v":"132","s":["S21","S3"],"d":"same FP32/tensor rates as H100 SXM (67 TFLOPS) so same 132-SM GH100 config; not printed in datasheet"},"cores_sm":{"v":"128","s":["S3"]},"tc_gen":{"v":"4th (4/SM)","s":["S21"]},"thr_sm":{"v":"2048","s":["S1"]},"regs":{"v":"64K | 255","s":["S1"]},"smem_sm":{"v":"228","s":["S1"]},"smem_blk":{"v":"227","s":["S1"]},"l1":{"v":"256","s":["S12"]},"l2":{"v":"50","s":["S3"],"d":"GH100 die value; H200 datasheet does not print L2"},"l2_per_sm":{"v":"388","d":"computed from other cells"},"mem":{"v":"HBM3e 141 GB","s":["S21","S39"]},"bw":{"v":"4800","s":["S21","S39"]},"fp32":{"v":"67","s":["S21"]},"fp64":{"v":"34","s":["S21"]},"fp64tc":{"v":"67","s":["S21"]},"tf32":{"v":"494.5","s":["S21"],"d":"989 sparse halved"},"bf16":{"v":"989.5","s":["S21"],"d":"1979 sparse halved"},"fp8":{"v":"1979","s":["S21"],"d":"3958 sparse halved"},"fp4":{"v":"n/a","na":true},"clock":{"v":"n/p","n":"not published; same compute as H100 SXM","np":true},"tdp":{"v":"700","s":["S21"]},"nvlink":{"v":"900","s":["S21"]},"pcie":{"v":"Gen5","s":["S21"]},"cp_async":{"v":"yes","s":["S1"]},"mbarrier":{"v":"yes + tx-count","s":["S1"]},"fp8tc":{"v":"yes","s":["S21"]},"cluster":{"v":"yes","s":["S1"]},"tma":{"v":"yes","s":["S1"]},"wgmma":{"v":"yes (sm_90a)","s":["S17"]},"tcgen05":{"v":"no","s":["S17"]},"pattern":{"v":"as H100 SXM; 43% more HBM bandwidth lowers the ridge point","s":["S12"]},"ridge":{"v":"206","d":"computed from other cells"},"tc_per_sm":{"v":"7.5","d":"computed from other cells"},"roofline":{"v":"BF16 GEMM compute-bound only when FLOP/byte > 206: square GEMM needs N > ~600 (N/3 rule, no cache reuse); GEMV, decode attention, elementwise, reductions stay bandwidth-bound","d":"computed from other cells"}}},{"name":"B200 SXM (HGX B200)","slug":"b200-sxm-hgx-b200","notes":"Nicholas current GPU. SM count and cores/SM are third-party (Hot Chips 2024 via Chips and Cheese), everything else NVIDIA.","cells":{"arch":{"v":"Blackwell (2 dies)","s":["S10"]},"cc":{"v":"10.0 / sm_100","s":["S33","S17"]},"a_target":{"v":"sm_100a (PTX 8.6); sm_100f family","s":["S17"]},"sms":{"v":"148","s":["S35"],"d":"NOT in NVIDIA datasheets; Chips and Cheese citing NVIDIA Hot Chips 2024: 74 of 80 SMs per die enabled. 75 TFLOPS / (2 x 128 x 148) = 1.98 GHz, consistent"},"cores_sm":{"v":"128","s":["S35"],"d":"third-party; consistent with FP32 rate"},"tc_gen":{"v":"5th (4/SM) + TMEM","s":["S10","S17","S35"]},"thr_sm":{"v":"2048","s":["S1"]},"regs":{"v":"64K | 255","s":["S1","S11"]},"smem_sm":{"v":"228","s":["S1","S11"]},"smem_blk":{"v":"227","s":["S1","S11"]},"l1":{"v":"256","s":["S11"]},"l2":{"v":"126","s":["S11","S35"],"n":"tuning guide: 'GB200 GPU increases the L2 cache capacity to 126 MB'; Chips and Cheese measured 126 MB on B200"},"l2_per_sm":{"v":"872","d":"computed from other cells"},"mem":{"v":"HBM3e 180 GB","s":["S10","S11"]},"bw":{"v":"7700","s":["S10"]},"fp32":{"v":"75","s":["S10"]},"fp64":{"v":"37","s":["S10"]},"fp64tc":{"v":"37","s":["S10"]},"tf32":{"v":"1100","s":["S10"],"d":"2.2 PFLOPS sparse; datasheet footnote: dense is one-half"},"bf16":{"v":"2250","s":["S10"],"d":"4.5 PFLOPS sparse halved"},"fp8":{"v":"4500","s":["S10"],"d":"9 PFLOPS sparse halved (FP8/FP6 same rate)"},"fp4":{"v":"9000","s":["S10"],"d":"18 PFLOPS sparse halved"},"clock":{"v":"n/p","n":"not published by NVIDIA","np":true},"tdp":{"v":"1000","s":["S10"],"n":"configurable up to 1000 W"},"nvlink":{"v":"1800","s":["S10"]},"pcie":{"v":"Gen5","s":["S10"]},"cp_async":{"v":"yes","s":["S1"]},"mbarrier":{"v":"yes + tx-count","s":["S1","S17"]},"fp8tc":{"v":"yes (+FP6/FP4, MX scaling)","s":["S10","S17"]},"cluster":{"v":"yes (portable 8, non-portable 16)","s":["S11"]},"tma":{"v":"yes (+gather4, cta_group)","s":["S1","S17"]},"wgmma":{"v":"no (wgmma requires sm_90a)","s":["S17"]},"tcgen05":{"v":"yes (sm_100a/101a/103a)","s":["S17"]},"pattern":{"v":"1 thread issues TMA loads (multicast across cta_group::2 pair); 1 thread issues tcgen05.mma into TMEM; completion via tcgen05.commit -> mbarrier; epilogue warps tcgen05.ld TMEM to regs","s":["S17"]},"ridge":{"v":"292","d":"computed from other cells"},"tc_per_sm":{"v":"15.2","d":"computed from other cells"},"roofline":{"v":"BF16 GEMM compute-bound only when FLOP/byte > 292: square GEMM needs N > ~900 (N/3 rule, no cache reuse); GEMV, decode attention, elementwise, reductions stay bandwidth-bound","d":"computed from other cells"}}},{"name":"GB200 (per GPU)","slug":"gb200-per-gpu","notes":"","cells":{"arch":{"v":"Blackwell (2 dies)","s":["S10"]},"cc":{"v":"10.0 / sm_100","s":["S33"]},"a_target":{"v":"sm_100a","s":["S17"]},"sms":{"v":"n/p","n":"not published; higher FP32 rate (80 vs 75 TFLOPS) than B200 implies higher clock and/or more SMs","np":true},"cores_sm":{"v":"128","s":["S35"],"d":"assumed same SM as B200"},"tc_gen":{"v":"5th (4/SM) + TMEM","s":["S10","S17"]},"thr_sm":{"v":"2048","s":["S1"]},"regs":{"v":"64K | 255","s":["S1"]},"smem_sm":{"v":"228","s":["S1","S11"]},"smem_blk":{"v":"227","s":["S1","S11"]},"l1":{"v":"256","s":["S11"]},"l2":{"v":"126","s":["S11"]},"l2_per_sm":{"v":"n/p","d":"computed from other cells","np":true},"mem":{"v":"HBM3e 186 GB","s":["S10"]},"bw":{"v":"8000","s":["S10"]},"fp32":{"v":"80","s":["S10"]},"fp64":{"v":"40","s":["S10"]},"fp64tc":{"v":"40","s":["S10"]},"tf32":{"v":"1250","s":["S10"],"d":"2.5 PFLOPS sparse halved"},"bf16":{"v":"2500","s":["S10"],"d":"5 PFLOPS sparse halved"},"fp8":{"v":"5000","s":["S10"],"d":"10 PFLOPS sparse halved"},"fp4":{"v":"10000","s":["S10"],"d":"20 PFLOPS sparse halved"},"clock":{"v":"n/p","np":true},"tdp":{"v":"1200","s":["S10"],"n":"configurable up to 1200 W per GPU (NVL72/NVL4 column)"},"nvlink":{"v":"1800","s":["S10","S34"]},"pcie":{"v":"Gen5","s":["S10"]},"cp_async":{"v":"yes","s":["S1"]},"mbarrier":{"v":"yes + tx-count","s":["S1"]},"fp8tc":{"v":"yes (+FP6/FP4)","s":["S10"]},"cluster":{"v":"yes","s":["S1","S11"]},"tma":{"v":"yes","s":["S1"]},"wgmma":{"v":"no","s":["S17"]},"tcgen05":{"v":"yes (sm_100a)","s":["S17"]},"pattern":{"v":"as B200; NVLink-C2C to Grace adds coherent 480 GB LPDDR5X","s":["S34"]},"ridge":{"v":"312","d":"computed from other cells"},"tc_per_sm":{"v":"n/p","d":"computed from other cells","np":true},"roofline":{"v":"BF16 GEMM compute-bound only when FLOP/byte > 312: square GEMM needs N > ~900 (N/3 rule, no cache reuse); GEMV, decode attention, elementwise, reductions stay bandwidth-bound","d":"computed from other cells"}}},{"name":"RTX PRO 6000 Blackwell (WS)","slug":"rtx-pro-6000-blackwell-ws","notes":"Consumer-class Blackwell (CC 12.0) lacks tcgen05/TMEM and wgmma despite having TMA and clusters.","cells":{"arch":{"v":"Blackwell (GB202)","s":["S9"]},"cc":{"v":"12.0 / sm_120","s":["S33","S17"]},"a_target":{"v":"sm_120a (PTX 8.7); sm_120f","s":["S17"]},"sms":{"v":"188","s":["S9"]},"cores_sm":{"v":"128","s":["S9"]},"tc_gen":{"v":"5th (4/SM), no TMEM","s":["S9","S17"]},"thr_sm":{"v":"1536","s":["S1"]},"regs":{"v":"64K | 255","s":["S1","S11"]},"smem_sm":{"v":"100","s":["S1"],"n":"CUDA guide Table 34: 100 KB for 12.x; Blackwell tuning guide says 128 KB for CC 12.0 (sources disagree)"},"smem_blk":{"v":"99","s":["S1","S11"]},"l1":{"v":"128","s":["S9"]},"l2":{"v":"128","s":["S9"],"n":"131072 KB"},"l2_per_sm":{"v":"697","d":"computed from other cells"},"mem":{"v":"GDDR7 96 GB ECC","s":["S9","S30"]},"bw":{"v":"1792","s":["S9","S30"]},"fp32":{"v":"126","s":["S9"],"n":"datasheet rounds to 125"},"fp64":{"v":"1.97","s":["S1","S9"],"d":"64:1 (2 FP64 cores per SM)"},"fp64tc":{"v":"n/a","na":true},"tf32":{"v":"251.9","s":["S9"],"n":"WP: 251.9 | 503.8 sparse"},"bf16":{"v":"503.8","s":["S9"],"n":"FP32 accumulate, same as FP16 accumulate on PRO; 1007.6 sparse"},"fp8":{"v":"1007.6","s":["S9"],"n":"2015.2 sparse"},"fp4":{"v":"2015.2","s":["S9"],"n":"4030.4 sparse = the '4000 AI TOPS' marketing number"},"clock":{"v":"2617","s":["S9"]},"tdp":{"v":"600","s":["S9","S30"]},"nvlink":{"v":"n/a","s":["S30"],"na":true},"pcie":{"v":"Gen5 x16","s":["S30"]},"cp_async":{"v":"yes","s":["S1"]},"mbarrier":{"v":"yes + tx-count","s":["S1"]},"fp8tc":{"v":"yes (+FP4/FP6)","s":["S9"]},"cluster":{"v":"yes","s":["S1"]},"tma":{"v":"yes","s":["S1"]},"wgmma":{"v":"no (sm_90a only)","s":["S17"]},"tcgen05":{"v":"no (sm_100a/101a/103a only)","s":["S17"]},"pattern":{"v":"Ampere/Ada style: cp.async or TMA into smem, warp-level mma.sync (kind::f8f6f4 for FP8/FP4); no warpgroup MMA, no TMEM","s":["S17","S1"]},"ridge":{"v":"281","d":"computed from other cells"},"tc_per_sm":{"v":"2.68","d":"computed from other cells"},"roofline":{"v":"BF16 GEMM compute-bound only when FLOP/byte > 281: square GEMM needs N > ~800 (N/3 rule, no cache reuse); GEMV, decode attention, elementwise, reductions stay bandwidth-bound","d":"computed from other cells"}}},{"name":"AMD MI300X","slug":"amd-mi300x","notes":"Contrast row. 'SMs' = compute units; 'L2' = sum of 8 x 4 MB XCD L2 slices (Infinity Cache 256 MB is a separate last level).","cells":{"arch":{"v":"CDNA3 (8 XCD)","s":["S31"]},"cc":{"v":"gfx942 (ROCm)","s":["S32"]},"a_target":{"v":"n/a","na":true},"sms":{"v":"304","s":["S31","S32"],"n":"compute units (38 per XCD)"},"cores_sm":{"v":"64","s":["S31"],"d":"19456 stream processors / 304 CUs"},"tc_gen":{"v":"Matrix cores 4/CU","s":["S31"],"d":"1216 / 304"},"thr_sm":{"v":"n/p","n":"wavefront 64; occupancy limits differ, not comparable","np":true},"regs":{"v":"512 KiB VGPR file/CU","s":["S32"]},"smem_sm":{"v":"64","s":["S32"],"n":"LDS 64 KiB per CU"},"smem_blk":{"v":"64","s":["S32"]},"l1":{"v":"32","s":["S31"],"n":"L1 vector cache per CU; LDS is separate"},"l2":{"v":"32","s":["S31","S32"],"d":"4 MB L2 per XCD x 8 XCDs; plus 256 MB Infinity Cache"},"l2_per_sm":{"v":"108","d":"computed from other cells"},"mem":{"v":"HBM3 192 GB","s":["S31"]},"bw":{"v":"5300","s":["S31"]},"fp32":{"v":"163.4","s":["S31"],"n":"vector; matrix also 163.4"},"fp64":{"v":"81.7","s":["S31"],"n":"vector"},"fp64tc":{"v":"163.4","s":["S31"],"n":"FP64 matrix"},"tf32":{"v":"653.7","s":["S31"]},"bf16":{"v":"1307.4","s":["S31"],"n":"dense; 2614.9 with sparsity"},"fp8":{"v":"2614.9","s":["S31"],"n":"dense; 5229.8 sparse"},"fp4":{"v":"n/a","s":["S31"],"na":true},"clock":{"v":"2100","s":["S31"]},"tdp":{"v":"750","s":["S31"]},"nvlink":{"v":"896","s":["S31"],"d":"Infinity Fabric 7 links x 128 GB/s"},"pcie":{"v":"Gen5 x16","s":["S31"]},"cp_async":{"v":"n/a","n":"CUDA features not applicable; CDNA3 uses MFMA + LDS, buffer loads, no TMA analogue","na":true},"mbarrier":{"v":"n/a","na":true},"fp8tc":{"v":"yes (MFMA FP8)","s":["S31"]},"cluster":{"v":"n/a","na":true},"tma":{"v":"n/a","na":true},"wgmma":{"v":"n/a","na":true},"tcgen05":{"v":"n/a","na":true},"pattern":{"v":"MFMA wave64 matrix ops accumulate in AccVGPRs (64 KB, TMEM-like); global->LDS staging; 256 MB Infinity Cache","s":["S31","S35"]},"ridge":{"v":"247","d":"computed from other cells"},"tc_per_sm":{"v":"4.3","d":"computed from other cells"},"roofline":{"v":"BF16 GEMM compute-bound only when FLOP/byte > 247: square GEMM needs N > ~700 (N/3 rule, no cache reuse); GEMV, decode attention, elementwise, reductions stay bandwidth-bound","d":"computed from other cells"}}}]}</script>
+<script>(function () {
+  'use strict';
+  var D = JSON.parse(document.getElementById('data').textContent);
+  var COLS = D.columns, GPUS = D.gpus, SRC = D.sources;
+  var colByKey = {}; COLS.forEach(function (c) { colByKey[c.key] = c; });
+  var bySlug = {}; GPUS.forEach(function (g) { bySlug[g.slug] = g; });
+  var FEATS = ['cp_async', 'mbarrier', 'fp8tc', 'cluster', 'tma', 'wgmma', 'tcgen05'];
+  var CARD_KEYS = ['sms', 'smem_sm', 'l2', 'bw', 'bf16', 'fp8', 'ridge'];
+  var LS = window.localStorage;
+
+  var state = {
+    q: '', arch: {}, feats: {}, sort: 'bf16', dir: -1,
+    groups: loadJSON('ct.groups', null),
+    cmp: loadJSON('ct.cmp', [])
+  };
+  if (!state.groups) {
+    state.groups = {};
+    D.groups.forEach(function (g) { state.groups[g.key] = false; });
+    D.default_visible.forEach(function (k) { state.groups[colByKey[k].group] = true; });
+  }
+
+  function loadJSON(k, d) { try { var v = LS.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function save() { LS.setItem('ct.cmp', JSON.stringify(state.cmp)); LS.setItem('ct.groups', JSON.stringify(state.groups)); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function num(v) { var m = /-?\d+(\.\d+)?/.exec(String(v).replace(/,/g, '')); return m ? parseFloat(m[0]) : null; }
+  function archFamily(g) { return g.cells.arch.v.split(' ')[0]; }
+  function isYes(v) { return /^yes/i.test(v); }
+
+  // ---- cell rendering -------------------------------------------------
+  function srcLinks(cell) {
+    if (!cell.s || !cell.s.length) return '';
+    return '<sup class="src">' + cell.s.map(function (id) {
+      var s = SRC[id]; if (!s) return esc(id);
+      return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener" title="' + esc(s.title) + (s.role !== 'primary' ? ' [' + esc(s.role) + ']' : '') + '">' + esc(id) + '</a>';
+    }).join(' ') + '</sup>';
+  }
+  function cellHTML(cell, col, withSrc) {
+    var v = cell.v, cls = '', title = '';
+    if (cell.np) { cls = 'np'; title = cell.n || 'not published in any fetched NVIDIA/AMD document'; }
+    else if (cell.na) { cls = 'na'; title = cell.n || 'not applicable'; }
+    else if (col.kind === 'flag') { cls = isYes(v) ? 'yes' : 'no'; }
+    if (cell.d) { cls += ' derived'; title = 'derived: ' + cell.d + (cell.n ? ' | ' + cell.n : ''); }
+    else if (cell.n && !title) title = cell.n;
+    var html = '<span class="' + cls.trim() + '"' + (title ? ' title="' + esc(title) + '"' : '') + '>' + esc(v) + '</span>';
+    return withSrc === false ? html : html + srcLinks(cell);
+  }
+
+  // ---- table view --------------------------------------------------------
+  function visibleCols() {
+    return COLS.filter(function (c) { return state.groups[c.group] && c.group !== 'text'; });
+  }
+  function filtered() {
+    var q = state.q.trim().toLowerCase();
+    var terms = q ? q.split(/\s+/) : [];
+    var archOn = Object.keys(state.arch).filter(function (k) { return state.arch[k]; });
+    var featOn = Object.keys(state.feats).filter(function (k) { return state.feats[k]; });
+    var list = GPUS.filter(function (g) {
+      if (archOn.length && archOn.indexOf(archFamily(g)) < 0) return false;
+      for (var i = 0; i < featOn.length; i++) if (!isYes(g.cells[featOn[i]].v)) return false;
+      if (!terms.length) return true;
+      var hay = (g.name + ' ' + g.notes + ' ' + COLS.map(function (c) { return g.cells[c.key].v; }).join(' ')).toLowerCase();
+      return terms.every(function (t) { return hay.indexOf(t) >= 0; });
+    });
+    var col = colByKey[state.sort];
+    list.sort(function (a, b) {
+      if (!col) return 0;
+      var av = a.cells[col.key].v, bv = b.cells[col.key].v;
+      if (col.kind === 'num') {
+        var an = num(av), bn = num(bv);
+        if (an === null && bn === null) return 0;
+        if (an === null) return 1; if (bn === null) return -1;
+        return (an - bn) * state.dir;
+      }
+      return av.localeCompare(bv) * state.dir;
+    });
+    return list;
+  }
+  function renderTable() {
+    var list = filtered(), cols = visibleCols();
+    document.getElementById('count').textContent = list.length + ' of ' + GPUS.length + ' GPUs';
+    var th = '<tr><th>GPU</th>' + cols.map(function (c) {
+      return '<th class="' + (c.kind === 'num' ? 'num' : '') + (state.sort === c.key ? ' on' : '') + '" data-sort="' + c.key + '" title="' + esc(D.column_headers[c.key]) + '">' + esc(c.label) + (state.sort === c.key ? (state.dir < 0 ? ' \u25BE' : ' \u25B4') : '') + '</th>';
+    }).join('') + '<th></th></tr>';
+    document.querySelector('#table thead').innerHTML = th;
+    document.querySelector('#table tbody').innerHTML = list.map(function (g) {
+      return '<tr><td><a href="#gpu/' + g.slug + '">' + esc(g.name) + '</a></td>' + cols.map(function (c) {
+        return '<td class="' + (c.kind === 'num' ? 'num' : '') + '">' + cellHTML(g.cells[c.key], c) + '</td>';
+      }).join('') + '<td>' + cmpBtn(g) + '</td></tr>';
+    }).join('');
+    document.getElementById('cards').innerHTML = list.map(function (g) {
+      var c = g.cells;
+      return '<div class="card"><div class="hd"><a href="#gpu/' + g.slug + '">' + esc(g.name) + '</a>' + cmpBtn(g) + '</div>' +
+        '<div class="sub">' + esc(c.arch.v) + ' \u00B7 <span class="mono">' + esc(c.cc.v) + '</span>' + (c.a_target.v !== 'none' && c.a_target.v !== 'n/a' ? ' \u00B7 <span class="mono">' + esc(c.a_target.v.split(' ')[0]) + '</span>' : '') + '</div>' +
+        '<dl>' + CARD_KEYS.map(function (k) { return '<div><dt>' + esc(colByKey[k].label) + '</dt><dd>' + cellHTML(c[k], colByKey[k]) + '</dd></div>'; }).join('') + '</dl>' +
+        '<div class="flags">' + FEATS.map(function (k) {
+          var v = c[k].v, cls = isYes(v) ? 'y' : (v === 'n/a' ? 'x' : 'n');
+          return '<span class="flag ' + cls + '" title="' + esc(colByKey[k].label + ': ' + v) + '">' + esc(colByKey[k].label.split(' ')[0]) + '</span>';
+        }).join('') + '</div></div>';
+    }).join('');
+  }
+  function cmpBtn(g) {
+    var on = state.cmp.indexOf(g.slug) >= 0;
+    return '<button class="btn small cmp-toggle' + (on ? ' primary' : '') + '" data-slug="' + g.slug + '" title="Add to compare">' + (on ? '\u2713 compare' : '+ compare') + '</button>';
+  }
+
+  // ---- controls ---------------------------------------------------------
+  function renderControls() {
+    var fams = []; GPUS.forEach(function (g) { var f = archFamily(g); if (fams.indexOf(f) < 0) fams.push(f); });
+    document.getElementById('arch-chips').innerHTML = fams.map(function (f) {
+      return '<button class="chip' + (state.arch[f] ? ' on' : '') + '" data-arch="' + esc(f) + '">' + esc(f) + '</button>';
+    }).join('');
+    document.getElementById('feat-chips').innerHTML = FEATS.map(function (k) {
+      return '<button class="chip' + (state.feats[k] ? ' on' : '') + '" data-feat="' + k + '" title="Only GPUs with ' + esc(colByKey[k].label) + '">has ' + esc(colByKey[k].label) + '</button>';
+    }).join('');
+    var sel = document.getElementById('sort');
+    sel.innerHTML = COLS.filter(function (c) { return c.group !== 'text'; }).map(function (c) {
+      return '<option value="' + c.key + '"' + (c.key === state.sort ? ' selected' : '') + '>' + esc(c.label) + '</option>';
+    }).join('');
+    document.getElementById('sort-dir').textContent = state.dir < 0 ? 'high to low' : 'low to high';
+    document.getElementById('group-toggles').innerHTML = D.groups.filter(function (g) { return g.key !== 'text'; }).map(function (g) {
+      return '<label><input type="checkbox" data-group="' + g.key + '"' + (state.groups[g.key] ? ' checked' : '') + '> ' + esc(g.label) + '</label>';
+    }).join('');
+  }
+
+  // ---- detail view --------------------------------------------------------
+  function kvRows(g, keys) {
+    return keys.map(function (k) {
+      var c = colByKey[k];
+      return '<tr><th title="' + esc(D.column_headers[k]) + '">' + esc(c.label) + '</th><td>' + cellHTML(g.cells[k], c) + (g.cells[k].d ? '<div class="hint">derived: ' + esc(g.cells[k].d) + '</div>' : '') + (g.cells[k].n ? '<div class="hint">' + esc(g.cells[k].n) + '</div>' : '') + '</td></tr>';
+    }).join('');
+  }
+  function usedSources(gs) {
+    var ids = {};
+    gs.forEach(function (g) { COLS.forEach(function (c) { (g.cells[c.key].s || []).forEach(function (id) { ids[id] = 1; }); }); });
+    return Object.keys(ids).sort(function (a, b) { return parseInt(a.slice(1)) - parseInt(b.slice(1)); });
+  }
+  function sourceList(ids) {
+    return '<ol class="srcbox">' + ids.map(function (id) {
+      var s = SRC[id]; if (!s) return '';
+      return '<li id="src-' + id + '"><b>' + id + '</b> ' + esc(s.title) + (s.role !== 'primary' ? ' <em>(' + esc(s.role) + ')</em>' : '') + ' <a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.url.replace(/^https?:\/\//, '').slice(0, 60)) + '</a></li>';
+    }).join('') + '</ol>';
+  }
+  function renderGPU(slug) {
+    var g = bySlug[slug], el = document.getElementById('view-gpu');
+    if (!g) { el.innerHTML = '<h1>Unknown GPU</h1><p><a href="#">Back to the table</a></p>'; return; }
+    document.title = g.name + ': specs, CUDA features, sources | canitensor';
+    var html = '<p class="hint"><a href="#">All GPUs</a></p><h1>' + esc(g.name) + '</h1>' +
+      '<p class="lede">' + esc(g.cells.arch.v) + ', <span class="mono">' + esc(g.cells.cc.v) + '</span>, ' + esc(g.cells.mem.v) + ', ' + esc(g.cells.bw.v) + ' GB/s</p>' +
+      '<div class="actions">' + cmpBtn(g) + '<button class="btn small" data-copy="' + location.origin + location.pathname + '#gpu/' + g.slug + '">copy link</button></div>' +
+      (g.notes ? '<div class="note">' + esc(g.notes) + '</div>' : '') +
+      '<table class="kv">';
+    D.groups.forEach(function (grp) {
+      var keys = COLS.filter(function (c) { return c.group === grp.key; }).map(function (c) { return c.key; });
+      if (!keys.length) return;
+      html += '<tr class="grp"><th colspan="2">' + esc(grp.label) + '</th></tr>' + kvRows(g, keys);
+    });
+    html += '</table><h2>Sources used on this page</h2>' + sourceList(usedSources([g]));
+    el.innerHTML = html;
+  }
+
+  // ---- compare view -------------------------------------------------------
+  var HIGHER_BETTER = { sms: 1, cores_sm: 1, thr_sm: 1, smem_sm: 1, smem_blk: 1, l1: 1, l2: 1, l2_per_sm: 1, bw: 1, fp32: 1, fp64: 1, fp64tc: 1, tf32: 1, bf16: 1, fp8: 1, fp4: 1, clock: 1, nvlink: 1, tc_per_sm: 1, tdp: -1, ridge: -1 };
+  function renderCompare() {
+    var el = document.getElementById('view-compare');
+    var gs = state.cmp.map(function (s) { return bySlug[s]; }).filter(Boolean);
+    document.title = (gs.length ? gs.map(function (g) { return g.name; }).join(' vs ') : 'Compare GPUs') + ' | canitensor';
+    if (gs.length < 2) {
+      el.innerHTML = '<h1>Compare GPUs</h1><p class="lede">Pick 2 to 4 GPUs with the "+ compare" buttons in the <a href="#">table</a>, or tap below.</p><div class="chips">' +
+        GPUS.map(function (g) { return '<button class="chip cmp-toggle' + (state.cmp.indexOf(g.slug) >= 0 ? ' on' : '') + '" data-slug="' + g.slug + '">' + esc(g.name) + '</button>'; }).join('') + '</div>';
+      return;
+    }
+    var html = '<p class="hint"><a href="#">All GPUs</a></p><h1>' + gs.map(function (g) { return esc(g.name); }).join(' <span class="muted">vs</span> ') + '</h1>' +
+      '<div class="actions"><button class="btn small" data-copy="' + location.origin + location.pathname + '#compare/' + gs.map(function (g) { return g.slug; }).join(',') + '">copy link</button><button class="btn small" id="cmp-clear2">clear</button></div>' +
+      '<p class="hint">Green = best of the selected GPUs for that row (higher is better except TDP and ridge point).</p>' +
+      '<div class="cmp-wrap"><table class="kv cmp"><thead><tr><th></th>' + gs.map(function (g) { return '<th><a href="#gpu/' + g.slug + '">' + esc(g.name) + '</a></th>'; }).join('') + '</tr></thead><tbody>';
+    D.groups.forEach(function (grp) {
+      var cols = COLS.filter(function (c) { return c.group === grp.key; });
+      if (!cols.length) return;
+      html += '<tr class="grp"><th colspan="' + (gs.length + 1) + '">' + esc(grp.label) + '</th></tr>';
+      cols.forEach(function (c) {
+        var best = null, dir = HIGHER_BETTER[c.key];
+        if (dir) {
+          gs.forEach(function (g) { var n = num(g.cells[c.key].v); if (n !== null && (best === null || n * dir > best * dir)) best = n; });
+        }
+        html += '<tr><th title="' + esc(D.column_headers[c.key]) + '">' + esc(c.label) + '</th>' + gs.map(function (g) {
+          var n = num(g.cells[c.key].v), isBest = dir && best !== null && n === best && gs.length > 1;
+          return '<td class="' + (isBest ? 'best' : '') + '">' + cellHTML(g.cells[c.key], c) + '</td>';
+        }).join('') + '</tr>';
+      });
+    });
+    html += '</tbody></table></div><h2>Sources used on this page</h2>' + sourceList(usedSources(gs));
+    el.innerHTML = html;
+  }
+
+  function renderCmpBar() {
+    var bar = document.getElementById('cmp-bar'), pill = document.getElementById('cmp-count');
+    pill.hidden = !state.cmp.length; pill.textContent = state.cmp.length;
+    bar.hidden = !state.cmp.length || currentView() === 'compare';
+    document.getElementById('cmp-items').innerHTML = state.cmp.map(function (s) {
+      return '<span>' + esc(bySlug[s] ? bySlug[s].name : s) + '<b data-rm="' + s + '" title="remove">\u00D7</b></span>';
+    }).join('');
+    document.getElementById('cmp-go').textContent = state.cmp.length < 2 ? 'Pick ' + (2 - state.cmp.length) + ' more' : 'Compare ' + state.cmp.length;
+  }
+  function toggleCmp(slug) {
+    var i = state.cmp.indexOf(slug);
+    if (i >= 0) state.cmp.splice(i, 1); else if (state.cmp.length < 4) state.cmp.push(slug); else { alert('Compare holds at most 4 GPUs. Remove one first.'); return; }
+    save(); route();
+  }
+
+  // ---- routing ------------------------------------------------------------
+  function currentView() {
+    var h = location.hash.replace(/^#\/?/, '');
+    if (h.indexOf('gpu/') === 0) return 'gpu';
+    if (h.indexOf('compare') === 0) return 'compare';
+    if (h === 'about') return 'about';
+    return 'table';
+  }
+  function route() {
+    var h = location.hash.replace(/^#\/?/, ''), view = currentView();
+    if (view === 'compare' && h.indexOf('compare/') === 0) {
+      var sel = h.slice(8).split(',').filter(function (s) { return bySlug[s]; }).slice(0, 4);
+      if (sel.length) { state.cmp = sel; save(); }
+    }
+    ['table', 'gpu', 'compare', 'about'].forEach(function (v) { document.getElementById('view-' + v).hidden = v !== view; });
+    document.querySelectorAll('.views a').forEach(function (a) { a.classList.toggle('on', a.dataset.view === view); });
+    if (view === 'table') { document.title = 'canitensor: GPU specs and CUDA feature matrix'; renderControls(); renderTable(); }
+    else if (view === 'gpu') renderGPU(h.slice(4));
+    else if (view === 'compare') { renderCompare(); if (state.cmp.length >= 2 && h !== 'compare/' + state.cmp.join(',')) history.replaceState(null, '', '#compare/' + state.cmp.join(',')); }
+    else if (view === 'about') { document.title = 'About canitensor'; document.getElementById('source-list').innerHTML = sourceList(Object.keys(SRC).sort(function (a, b) { return parseInt(a.slice(1)) - parseInt(b.slice(1)); })).replace(/<\/?ol[^>]*>/g, ''); }
+    renderCmpBar();
+    if (view !== 'table') window.scrollTo(0, 0);
+  }
+
+  // ---- events -------------------------------------------------------------
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-slug],[data-arch],[data-feat],[data-sort],[data-rm],[data-copy],#cmp-clear,#cmp-clear2,#sort-dir');
+    if (!t) return;
+    if (t.dataset.slug) toggleCmp(t.dataset.slug);
+    else if (t.dataset.arch) { state.arch[t.dataset.arch] = !state.arch[t.dataset.arch]; renderControls(); renderTable(); }
+    else if (t.dataset.feat) { state.feats[t.dataset.feat] = !state.feats[t.dataset.feat]; renderControls(); renderTable(); }
+    else if (t.dataset.sort) { if (state.sort === t.dataset.sort) state.dir = -state.dir; else { state.sort = t.dataset.sort; state.dir = -1; } renderControls(); renderTable(); }
+    else if (t.dataset.rm) { toggleCmp(t.dataset.rm); }
+    else if (t.dataset.copy) { navigator.clipboard && navigator.clipboard.writeText(t.dataset.copy); t.textContent = 'copied'; }
+    else if (t.id === 'cmp-clear' || t.id === 'cmp-clear2') { state.cmp = []; save(); if (currentView() === 'compare') location.hash = '#compare'; route(); }
+    else if (t.id === 'sort-dir') { state.dir = -state.dir; renderControls(); renderTable(); }
+  });
+  document.getElementById('q').addEventListener('input', function (e) { state.q = e.target.value; renderTable(); });
+  document.getElementById('sort').addEventListener('change', function (e) { state.sort = e.target.value; renderTable(); renderControls(); });
+  document.getElementById('group-toggles').addEventListener('change', function (e) {
+    if (e.target.dataset.group) { state.groups[e.target.dataset.group] = e.target.checked; save(); renderTable(); }
+  });
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body>
+</html>
