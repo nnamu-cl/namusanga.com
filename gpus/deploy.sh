@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuild canitensor from the CSV and push dist/ to the VPS. Run from the repo root:
+# Rebuild gpuprops from the CSV and push dist/ to the VPS. Run from the repo root:
 #   gpus/deploy.sh            (build + rsync; Caddy serves files straight from disk, no restart)
 #   gpus/deploy.sh --caddy    (also sync Caddyfile + compose and recreate the caddy container;
 #                              needed only when deploy/Caddyfile or the volume list changed)

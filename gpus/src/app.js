@@ -5,13 +5,22 @@
   var colByKey = {}; COLS.forEach(function (c) { colByKey[c.key] = c; });
   var bySlug = {}; GPUS.forEach(function (g) { bySlug[g.slug] = g; });
   var FEATS = ['cp_async', 'mbarrier', 'fp8tc', 'cluster', 'tma', 'wgmma', 'tcgen05'];
+  // "which GPUs have X" threshold chips: key (used in #has/ URLs), label, column, minimum value.
+  var PROPS = [
+    { key: 'smem200', label: '>= 200 KB smem/SM', col: 'smem_sm', min: 200 },
+    { key: 'l2_50', label: '>= 50 MB L2', col: 'l2', min: 50 },
+    { key: 'bw2000', label: '>= 2 TB/s', col: 'bw', min: 2000 },
+    { key: 'hbm', label: 'HBM', col: 'mem', re: /HBM/i },
+    { key: 'nvlink', label: 'NVLink', col: 'nvlink', min: 1 }
+  ];
+  var propByKey = {}; PROPS.forEach(function (p) { propByKey[p.key] = p; });
   var CARD_KEYS = ['sms', 'smem_sm', 'l2', 'bw', 'bf16', 'fp8', 'ridge'];
   var LS = window.localStorage;
 
   var state = {
-    q: '', arch: {}, feats: {}, sort: 'bf16', dir: -1,
-    groups: loadJSON('ct.groups', null),
-    cmp: loadJSON('ct.cmp', [])
+    q: '', arch: {}, feats: {}, props: {}, sort: 'bf16', dir: -1,
+    groups: loadJSON('gp.groups', null),
+    cmp: loadJSON('gp.cmp', [])
   };
   if (!state.groups) {
     state.groups = {};
@@ -20,11 +29,25 @@
   }
 
   function loadJSON(k, d) { try { var v = LS.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
-  function save() { LS.setItem('ct.cmp', JSON.stringify(state.cmp)); LS.setItem('ct.groups', JSON.stringify(state.groups)); }
+  function save() { LS.setItem('gp.cmp', JSON.stringify(state.cmp)); LS.setItem('gp.groups', JSON.stringify(state.groups)); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function num(v) { var m = /-?\d+(\.\d+)?/.exec(String(v).replace(/,/g, '')); return m ? parseFloat(m[0]) : null; }
   function archFamily(g) { return g.cells.arch.v.split(' ')[0]; }
   function isYes(v) { return /^yes/i.test(v); }
+  function hasProp(g, p) {
+    var v = g.cells[p.col].v;
+    if (p.re) return p.re.test(v);
+    var n = num(v); return n !== null && n >= p.min;
+  }
+  function hasQuery() {
+    return Object.keys(state.feats).filter(function (k) { return state.feats[k]; })
+      .concat(Object.keys(state.props).filter(function (k) { return state.props[k]; }));
+  }
+  function syncHasHash() {
+    if (currentView() !== 'table') return;
+    var q = hasQuery(), want = q.length ? '#has/' + q.join(',') : '';
+    if (location.hash !== want && !(want === '' && location.hash === '')) history.replaceState(null, '', location.pathname + location.search + want);
+  }
 
   // ---- cell rendering -------------------------------------------------
   function srcLinks(cell) {
@@ -54,9 +77,11 @@
     var terms = q ? q.split(/\s+/) : [];
     var archOn = Object.keys(state.arch).filter(function (k) { return state.arch[k]; });
     var featOn = Object.keys(state.feats).filter(function (k) { return state.feats[k]; });
+    var propOn = Object.keys(state.props).filter(function (k) { return state.props[k]; });
     var list = GPUS.filter(function (g) {
       if (archOn.length && archOn.indexOf(archFamily(g)) < 0) return false;
       for (var i = 0; i < featOn.length; i++) if (!isYes(g.cells[featOn[i]].v)) return false;
+      for (var j = 0; j < propOn.length; j++) if (!hasProp(g, propByKey[propOn[j]])) return false;
       if (!terms.length) return true;
       var hay = (g.name + ' ' + g.notes + ' ' + COLS.map(function (c) { return g.cells[c.key].v; }).join(' ')).toLowerCase();
       return terms.every(function (t) { return hay.indexOf(t) >= 0; });
@@ -77,7 +102,12 @@
   }
   function renderTable() {
     var list = filtered(), cols = visibleCols();
-    document.getElementById('count').textContent = list.length + ' of ' + GPUS.length + ' GPUs';
+    var q = hasQuery();
+    document.title = q.length ? 'Which GPUs have ' + q.map(function (k) { return colByKey[k] ? colByKey[k].label : propByKey[k].label; }).join(' and ') + '? | gpuprops' : 'gpuprops: any property of any GPU, in seconds';
+    document.getElementById('count').textContent = list.length + ' of ' + GPUS.length + ' GPUs' + (q.length ? ' have ' + q.map(function (k) { return colByKey[k] ? colByKey[k].label : propByKey[k].label; }).join(' + ') : '');
+    var link = document.getElementById('has-link');
+    link.hidden = !q.length; link.href = '#has/' + q.join(',');
+    link.dataset.copy = location.origin + location.pathname + '#has/' + q.join(',');
     var th = '<tr><th>GPU</th>' + cols.map(function (c) {
       return '<th class="' + (c.kind === 'num' ? 'num' : '') + (state.sort === c.key ? ' on' : '') + '" data-sort="' + c.key + '" title="' + esc(D.column_headers[c.key]) + '">' + esc(c.label) + (state.sort === c.key ? (state.dir < 0 ? ' \u25BE' : ' \u25B4') : '') + '</th>';
     }).join('') + '<th></th></tr>';
@@ -110,7 +140,10 @@
       return '<button class="chip' + (state.arch[f] ? ' on' : '') + '" data-arch="' + esc(f) + '">' + esc(f) + '</button>';
     }).join('');
     document.getElementById('feat-chips').innerHTML = FEATS.map(function (k) {
-      return '<button class="chip' + (state.feats[k] ? ' on' : '') + '" data-feat="' + k + '" title="Only GPUs with ' + esc(colByKey[k].label) + '">has ' + esc(colByKey[k].label) + '</button>';
+      return '<button class="chip' + (state.feats[k] ? ' on' : '') + '" data-feat="' + k + '" title="Only GPUs with ' + esc(colByKey[k].label) + '">' + esc(colByKey[k].label) + '</button>';
+    }).join('');
+    document.getElementById('prop-chips').innerHTML = PROPS.map(function (p) {
+      return '<button class="chip' + (state.props[p.key] ? ' on' : '') + '" data-prop="' + p.key + '" title="Only GPUs with ' + esc(colByKey[p.col].label) + (p.min ? ' at least ' + p.min : ' matching ' + p.label) + '">' + esc(p.label) + '</button>';
     }).join('');
     var sel = document.getElementById('sort');
     sel.innerHTML = COLS.filter(function (c) { return c.group !== 'text'; }).map(function (c) {
@@ -143,7 +176,7 @@
   function renderGPU(slug) {
     var g = bySlug[slug], el = document.getElementById('view-gpu');
     if (!g) { el.innerHTML = '<h1>Unknown GPU</h1><p><a href="#">Back to the table</a></p>'; return; }
-    document.title = g.name + ': specs, CUDA features, sources | canitensor';
+    document.title = g.name + ': every property, with sources | gpuprops';
     var html = '<p class="hint"><a href="#">All GPUs</a></p><h1>' + esc(g.name) + '</h1>' +
       '<p class="lede">' + esc(g.cells.arch.v) + ', <span class="mono">' + esc(g.cells.cc.v) + '</span>, ' + esc(g.cells.mem.v) + ', ' + esc(g.cells.bw.v) + ' GB/s</p>' +
       '<div class="actions">' + cmpBtn(g) + '<button class="btn small" data-copy="' + location.origin + location.pathname + '#gpu/' + g.slug + '">copy link</button></div>' +
@@ -163,7 +196,7 @@
   function renderCompare() {
     var el = document.getElementById('view-compare');
     var gs = state.cmp.map(function (s) { return bySlug[s]; }).filter(Boolean);
-    document.title = (gs.length ? gs.map(function (g) { return g.name; }).join(' vs ') : 'Compare GPUs') + ' | canitensor';
+    document.title = (gs.length ? gs.map(function (g) { return g.name; }).join(' vs ') : 'Compare GPUs') + ' | gpuprops';
     if (gs.length < 2) {
       el.innerHTML = '<h1>Compare GPUs</h1><p class="lede">Pick 2 to 4 GPUs with the "+ compare" buttons in the <a href="#">table</a>, or tap below.</p><div class="chips">' +
         GPUS.map(function (g) { return '<button class="chip cmp-toggle' + (state.cmp.indexOf(g.slug) >= 0 ? ' on' : '') + '" data-slug="' + g.slug + '">' + esc(g.name) + '</button>'; }).join('') + '</div>';
@@ -211,36 +244,44 @@
   function currentView() {
     var h = location.hash.replace(/^#\/?/, '');
     if (h.indexOf('gpu/') === 0) return 'gpu';
+    if (h.indexOf('has/') === 0) return 'table';
     if (h.indexOf('compare') === 0) return 'compare';
     if (h === 'about') return 'about';
     return 'table';
   }
   function route() {
     var h = location.hash.replace(/^#\/?/, ''), view = currentView();
+    if (h.indexOf('has/') === 0) {
+      state.feats = {}; state.props = {};
+      h.slice(4).split(',').forEach(function (k) {
+        if (FEATS.indexOf(k) >= 0) state.feats[k] = true; else if (propByKey[k]) state.props[k] = true;
+      });
+    }
     if (view === 'compare' && h.indexOf('compare/') === 0) {
       var sel = h.slice(8).split(',').filter(function (s) { return bySlug[s]; }).slice(0, 4);
       if (sel.length) { state.cmp = sel; save(); }
     }
     ['table', 'gpu', 'compare', 'about'].forEach(function (v) { document.getElementById('view-' + v).hidden = v !== view; });
     document.querySelectorAll('.views a').forEach(function (a) { a.classList.toggle('on', a.dataset.view === view); });
-    if (view === 'table') { document.title = 'canitensor: GPU specs and CUDA feature matrix'; renderControls(); renderTable(); }
+    if (view === 'table') { renderControls(); renderTable(); }
     else if (view === 'gpu') renderGPU(h.slice(4));
     else if (view === 'compare') { renderCompare(); if (state.cmp.length >= 2 && h !== 'compare/' + state.cmp.join(',')) history.replaceState(null, '', '#compare/' + state.cmp.join(',')); }
-    else if (view === 'about') { document.title = 'About canitensor'; document.getElementById('source-list').innerHTML = sourceList(Object.keys(SRC).sort(function (a, b) { return parseInt(a.slice(1)) - parseInt(b.slice(1)); })).replace(/<\/?ol[^>]*>/g, ''); }
+    else if (view === 'about') { document.title = 'About gpuprops'; document.getElementById('source-list').innerHTML = sourceList(Object.keys(SRC).sort(function (a, b) { return parseInt(a.slice(1)) - parseInt(b.slice(1)); })).replace(/<\/?ol[^>]*>/g, ''); }
     renderCmpBar();
     if (view !== 'table') window.scrollTo(0, 0);
   }
 
   // ---- events -------------------------------------------------------------
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-slug],[data-arch],[data-feat],[data-sort],[data-rm],[data-copy],#cmp-clear,#cmp-clear2,#sort-dir');
+    var t = e.target.closest('[data-slug],[data-arch],[data-feat],[data-prop],[data-sort],[data-rm],[data-copy],#cmp-clear,#cmp-clear2,#sort-dir');
     if (!t) return;
     if (t.dataset.slug) toggleCmp(t.dataset.slug);
     else if (t.dataset.arch) { state.arch[t.dataset.arch] = !state.arch[t.dataset.arch]; renderControls(); renderTable(); }
-    else if (t.dataset.feat) { state.feats[t.dataset.feat] = !state.feats[t.dataset.feat]; renderControls(); renderTable(); }
+    else if (t.dataset.feat) { state.feats[t.dataset.feat] = !state.feats[t.dataset.feat]; syncHasHash(); renderControls(); renderTable(); }
+    else if (t.dataset.prop) { state.props[t.dataset.prop] = !state.props[t.dataset.prop]; syncHasHash(); renderControls(); renderTable(); }
     else if (t.dataset.sort) { if (state.sort === t.dataset.sort) state.dir = -state.dir; else { state.sort = t.dataset.sort; state.dir = -1; } renderControls(); renderTable(); }
     else if (t.dataset.rm) { toggleCmp(t.dataset.rm); }
-    else if (t.dataset.copy) { navigator.clipboard && navigator.clipboard.writeText(t.dataset.copy); t.textContent = 'copied'; }
+    else if (t.dataset.copy) { e.preventDefault(); navigator.clipboard && navigator.clipboard.writeText(t.dataset.copy); t.textContent = 'copied'; }
     else if (t.id === 'cmp-clear' || t.id === 'cmp-clear2') { state.cmp = []; save(); if (currentView() === 'compare') location.hash = '#compare'; route(); }
     else if (t.id === 'sort-dir') { state.dir = -state.dir; renderControls(); renderTable(); }
   });

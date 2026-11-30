@@ -1,6 +1,7 @@
-# canitensor: plan (v1 shipped 2026-11-30, awaiting Nich's review)
+# gpuprops: plan (v1 shipped 2026-11-30; renamed from canitensor the same day on Nich's review)
 
-A public, searchable GPU reference for CUDA performance work, hosted next to namusanga.com.
+A public GPU property lookup for CUDA performance work, hosted next to namusanga.com. Purpose,
+in one line: look up any property of any GPU, or which GPUs have a given property, in seconds.
 Nich's brief (voice, 30 Nov 2026): "this information can be difficult to retrieve ... a page
 people can quickly search up ... a name that is common for these sorts of things (caniuse,
 bundlephobia, regex101, explainshell) ... ideally something people start going to whenever they
@@ -8,26 +9,32 @@ want GPU information ... really cool, really easy to highlight."
 
 ## 1. Name
 
-Five candidates, the pattern each borrows, and quick DNS checks (A record lookup, 30 Nov):
+v1 shipped as "canitensor" (after caniuse.com). Nich's review: the site is not about tensoring,
+it is about finding a specific property of a GPU, or which GPUs have a property, as fast as
+possible; the name and wording must say that. Candidates on his pattern, with DNS A-record
+checks (1.1.1.1, 30 Nov; registrar WHOIS not checked):
 
-| name | borrows from | .com | .dev | verdict |
-|---|---|---|---|---|
-| **canitensor** | caniuse.com ("can I use X on Y?") | free | free | chosen |
-| whichgpu | whichcar / which.co.uk (decision helper) | free | free | good, but suggests buying advice, not specs |
-| gpuref | regex101 / cppreference (reference) | taken | free | generic, hard to say out loud |
-| smspec | cpu-world / cpu-z (spec sheet) | taken | free | insider-only; nobody outside CUDA knows "SM" |
-| gpusheet | cheat sheet / Google Sheet | free | free | fine fallback; less memorable |
-| ridgepoint | names the key derived number | free | free | too clever; needs explaining |
+| name | .com | .dev | verdict |
+|---|---|---|---|
+| **gpuprops** | free | free | chosen |
+| gpu_props | not a valid hostname | | Nich's first suggestion; underscore cannot be a domain, so the written form is `gpuprops` |
+| gpu-props | free | free | hyphen form; keep as a redirect candidate only |
+| gpuref | taken | free | .com taken; "ref" is also what the CUDA docs are, so it undersells the lookup angle |
+| gpu-ref | free | free | hyphenated, hard to say |
+| gpuprop | free | free | singular reads like one property |
+| gpuspec(s) | taken | free | generic, both .coms taken |
+| gpulookup | taken | free | says the verb, .com taken, long |
+| gpufacts | free | free | fine fallback; sounds like trivia, not engineering |
 
-Why canitensor: the first question a kernel author asks is a caniuse question ("can I use wgmma
-/ TMA / FP8 / tcgen05 on this GPU?") and the second is "how fast?". The name states the use
-case, the pattern is one every web developer already knows, both domains were free at check
-time (DNS only; registrar WHOIS not checked), it is one word, and it works as a verb ("canitensor
-it"). Tagline on the page: "Can my GPU do that, and how fast?". Brand line: "by Nicholas
-Namusanga" linking to namusanga.com.
+Why gpuprops: "props" is the word CUDA programmers already use for these numbers
+(`cudaDeviceProp`, `cudaGetDeviceProperties`), so the name says "the device properties sheet,
+for every GPU, with sources" to exactly the audience that searches for it. It is one short word,
+both .com and .dev were free, and it reads the same in a URL, a repo name and out loud. Logo
+mark: `gp`. Tagline on the page: "Any property of any GPU, or which GPUs have it, in seconds."
+Brand line: "by Nicholas Namusanga" linking to namusanga.com.
 
 Domain: optional. v1 lives at namusanga.com/gpus/ so the site's domain authority carries it.
-If Nich wants the brand domain later, register canitensor.com (and .dev) and 301 it to
+If Nich wants the brand domain later, register gpuprops.com (and .dev) and 301 it to
 namusanga.com/gpus/ (or move the app there and 301 the other way; both are one Caddy block).
 
 ## 2. URL structure
@@ -35,6 +42,11 @@ namusanga.com/gpus/ (or move the app there and 301 the other way; both are one C
 - `/gpus/` table (search, chips, sort, column groups). Hash routes keep it one static file:
   - `/gpus/#gpu/<slug>` one GPU, every attribute, every source, copy-link button
   - `/gpus/#compare/<slug>,<slug>[,<slug>,<slug>]` 2 to 4 GPUs side by side, best-of highlighted
+  - `/gpus/#has/<key>,<key>` the table filtered to GPUs that have every listed property
+    (feature flags `tma`, `wgmma`, `tcgen05`, `fp8tc`, `cluster`, `cp_async`, `mbarrier`;
+    thresholds `smem200` (>= 200 KB smem/SM), `l2_50` (>= 50 MB L2), `bw2000` (>= 2 TB/s),
+    `hbm`, `nvlink`). Toggling a chip rewrites the hash, so every "which GPUs have X" query
+    is a shareable link; the count line reads "N of 16 GPUs have X + Y".
   - `/gpus/#about` rules of the sheet and the full source list
 - `/gpus/gpus.json`, `/gpus/gpus.csv`, `/gpus/SOURCES.md` raw data downloads
 - Slugs are derived from the GPU name (`h100-sxm`, `rtx-pro-6000-blackwell-ws`, `amd-mi300x`).
@@ -102,8 +114,9 @@ Going public (after Nich's review): delete the `header X-Robots-Tag "noindex"` l
 
 - 16 GPUs: V100, T4, A100 80GB, A10, L4, L40S, RTX 4090, RTX 2070 Super Max-Q, RTX 3070,
   H100 SXM, H100 PCIe, H200, B200, GB200, RTX PRO 6000 Blackwell, AMD MI300X (contrast row).
-- Table: text search across every cell, architecture chips, "has feature" chips, sort by any
-  column, column-group toggles (persisted), sticky GPU column and header.
+- Table: text search across every cell (look up one GPU), architecture chips, a "which GPUs
+  have" chip row (7 PTX feature flags + 5 threshold chips, AND-combined, URL-synced via
+  `#has/`), sort by any column, column-group toggles (persisted), sticky GPU column and header.
 - Phone: card list (key stats + feature flags) instead of the table; compare and detail views
   are attribute-rows so 2 to 4 GPUs fit a 390 px screen with horizontal scroll only.
 - Compare: pick up to 4 from any view, shareable URL, best value per row highlighted.
@@ -117,7 +130,9 @@ Going public (after Nich's review): delete the `header X-Robots-Tag "noindex"` l
 - Clock/TDP/TFLOPS blank for the laptop 2070 Super Max-Q; boost clock blank for T4, H200,
   B200, GB200; L2 blank for A10 and L4 (NVIDIA does not publish them; TechPowerUp blocked).
 - No analytics. No dark mode. No Open Graph image.
-- Domain not registered; canitensor is a page title and a heading, not yet a domain.
+- Domain not registered; gpuprops is a page title and a heading, not yet a domain.
+- Threshold chips are a fixed list in app.js (PROPS); an arbitrary "column >= value" query
+  builder is v2.
 
 ## 8. v2 ideas
 
@@ -126,9 +141,10 @@ Going public (after Nich's review): delete the `header X-Robots-Tag "noindex"` l
 - Per-GPU static pages with structured data (schema.org Product/TechArticle) and an OG image.
 - Column tooltips linking to the CUDA guide definition of each field; glossary for TMA, wgmma,
   tcgen05, DSMEM, ridge point.
-- "Can I use" feature search by PTX instruction (`wgmma.mma_async` -> list of GPUs).
+- Property query builder: any column, any comparison (`smem_sm >= 228`, `cc >= 9.0`), encoded
+  in `#has/`; PTX instruction aliases (`wgmma.mma_async` -> wgmma) as search synonyms.
 - Occupancy helper: threads/regs/smem per SM -> blocks per SM for a given kernel config.
 - Roofline sketch per GPU (SVG, from bw + bf16) and a "same SM, different board" grouping.
 - Arithmetic intensity calculator for GEMM shapes against each GPU's ridge point.
 - Change log and "last verified" date per row; a GitHub issue link per cell for corrections.
-- Optional brand domain canitensor.com with a redirect.
+- Optional brand domain gpuprops.com with a redirect.

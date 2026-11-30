@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the canitensor static app from data/gpus.csv + data/SOURCES.md.
+"""Build the gpuprops static app from data/gpus.csv + data/SOURCES.md.
 
 Stdlib only. Run from anywhere:  python3 -I gpus/build.py
 Writes dist/index.html (self-contained: data, CSS and JS inlined), dist/gpus.json,

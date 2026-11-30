@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>canitensor: GPU specs and CUDA feature matrix for performance engineers</title>
-<meta name="description" content="Search, filter and compare 16 NVIDIA and AMD GPUs: SM count, sm_XX targets, shared memory, L2, bandwidth, dense tensor rates, TMA, wgmma, tcgen05, FP8, ridge points. Every number links to its NVIDIA or AMD source.">
+<title>gpuprops: look up any property of any GPU, or which GPUs have it</title>
+<meta name="description" content="Look up any property of 16 NVIDIA and AMD GPUs in seconds: SM count, sm_XX targets, shared memory, L2, bandwidth, dense tensor rates, TMA, wgmma, tcgen05, FP8, ridge points. Or ask which GPUs have a given property. Every number links to its NVIDIA or AMD source.">
 <meta name="robots" content="noindex">
-<meta property="og:title" content="canitensor: can my GPU do that, and how fast?">
-<meta property="og:description" content="Sourced GPU spec sheet and CUDA feature matrix. Compare up to 4 GPUs side by side.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111'/%3E%3Ctext x='16' y='22' font-size='16' text-anchor='middle' fill='%23EBE5DC' font-family='monospace'%3Ect%3C/text%3E%3C/svg%3E">
+<meta property="og:title" content="gpuprops: any property of any GPU, in seconds">
+<meta property="og:description" content="Sourced GPU property sheet. Look up one GPU, filter to the GPUs that have a property, compare up to 4 side by side.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111'/%3E%3Ctext x='16' y='22' font-size='16' text-anchor='middle' fill='%23EBE5DC' font-family='monospace'%3Egp%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&display=swap" media="print" onload="this.media='all'">
 <style>:root{--bg:#EBE5DC;--ink:#111;--muted:#6b6660;--line:#d6cfc3;--card:#f6f2ea;--amber:#9a5b00;--amber-bg:#fff3d6;--green:#1d6b3a;--red:#8a2a2a;--accent:#111}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Open Sans",sans-serif}
 a{color:inherit}
@@ -33,6 +34,10 @@ main{padding:14px 14px 90px;max-width:1500px;margin:0 auto}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:3px 10px;font-size:.85rem;cursor:pointer}
 .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips.has{align-items:center}
+.chips.has>span{display:contents}
+.chip-label{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin-right:2px}
+#has-link{font-size:.85rem}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.9rem}
 select,.btn{font:inherit;font-size:.9rem;padding:5px 9px;border:1px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer;color:inherit;text-decoration:none}
 .btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -88,7 +93,10 @@ sup.src a:hover{text-decoration:underline;color:var(--ink)}
 .cmp-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 .note{background:var(--amber-bg);border-left:3px solid var(--amber);padding:8px 12px;border-radius:6px;margin:10px 0;font-size:.9rem}
 .srcbox{margin-top:16px;font-size:.85rem}
-.srcbox li{margin:3px 0}
+.srcbox li,#source-list li{margin:3px 0;overflow-wrap:anywhere}
+.srcbox a,#source-list a{word-break:break-all}
+#source-list{font-size:.85rem}
+.kv td,.about-text{overflow-wrap:anywhere}
 .cmp-bar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--bg);display:flex;gap:8px;align-items:center;padding:8px 12px;z-index:6;flex-wrap:wrap}
 .cmp-bar .btn{border-color:#555}
 #cmp-items{display:flex;gap:6px;flex-wrap:wrap;flex:1}
@@ -109,7 +117,7 @@ sup.src a:hover{text-decoration:underline;color:var(--ink)}
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#"><span class="mark">ct</span><span class="word">canitensor</span></a>
+  <a class="brand" href="#"><span class="mark">gp</span><span class="word">gpuprops</span></a>
   <nav class="views">
     <a href="#" data-view="table">Table</a>
     <a href="#compare" data-view="compare">Compare <span id="cmp-count" class="pill" hidden>0</span></a>
@@ -119,17 +127,18 @@ sup.src a:hover{text-decoration:underline;color:var(--ink)}
 
 <main id="app">
   <section id="view-table" class="view">
-    <h1>Can my GPU do that, and how fast?</h1>
-    <p class="lede">16 GPUs. SM count, sm_XX and 'a' targets, shared memory, L2, bandwidth, dense tensor rates, TMA / wgmma / tcgen05, derived ridge points. Every number links to the NVIDIA or AMD document it came from.</p>
+    <h1>Any property of any GPU, or which GPUs have it, in seconds.</h1>
+    <p class="lede">16 GPUs, 37 properties each: SM count, sm_XX and 'a' targets, shared memory, L2, bandwidth, dense tensor rates, TMA / wgmma / tcgen05, derived ridge points. Type a GPU to look one up, tap a chip to list the GPUs that have a property. Every number links to the NVIDIA or AMD document it came from.</p>
     <div class="controls">
-      <input id="q" type="search" placeholder="Search: h100, sm_90, hopper, tma, gddr..." autocomplete="off" aria-label="Search GPUs">
+      <input id="q" type="search" placeholder="Look up: h100, sm_90, hopper, tma, gddr..." autocomplete="off" aria-label="Search GPUs and properties">
       <div class="chips" id="arch-chips" aria-label="Filter by architecture"></div>
-      <div class="chips" id="feat-chips" aria-label="Require features"></div>
+      <div class="chips has" aria-label="Which GPUs have"><span class="chip-label">which GPUs have</span><span id="feat-chips"></span><span id="prop-chips"></span></div>
       <div class="row">
         <label>Sort <select id="sort"></select></label>
         <button id="sort-dir" class="btn" title="Toggle sort direction">desc</button>
         <details class="cols"><summary>Columns</summary><div id="group-toggles"></div></details>
         <span id="count" class="muted"></span>
+        <a id="has-link" class="muted" href="#" hidden>copy this query</a>
       </div>
     </div>
     <div id="cards" class="cards"></div>
@@ -141,8 +150,14 @@ sup.src a:hover{text-decoration:underline;color:var(--ink)}
   <section id="view-compare" class="view" hidden></section>
 
   <section id="view-about" class="view" hidden>
-    <h1>About canitensor</h1>
-    <p>A sheet for CUDA performance work: the per-SM numbers, caches, bandwidth, dense tensor rates and the PTX feature matrix (cp.async, mbarrier, FP8, clusters, TMA, wgmma, tcgen05) that otherwise take an afternoon of whitepaper hunting. Named after <a href="https://caniuse.com">caniuse.com</a>: the first question is usually "can I use this instruction on that GPU", the second is "how fast".</p>
+    <h1>About gpuprops</h1>
+    <p>A property sheet for GPUs, built for CUDA performance work. Two questions, answered in seconds: "what is property X of GPU Y" (SM count, shared memory per SM, L2, bandwidth, dense tensor rates, compute capability, PTX features) and "which GPUs have property X" (tcgen05, wgmma, TMA, FP8 tensor cores, 200 KB or more of shared memory per SM). The same facts otherwise take an afternoon of whitepaper hunting. The name is the CUDA one: <code>cudaDeviceProp</code> is where a kernel author goes for these numbers at run time; this is the same sheet for every GPU at once, with the sources attached.</p>
+    <h2>How to use it</h2>
+    <ul>
+      <li>One GPU: type its name, or open its page (<code>#gpu/h100-sxm</code>) for all 37 properties with sources and derivations.</li>
+      <li>Which GPUs have X: tap the chips under "which GPUs have". Chips combine with AND. The URL (<code>#has/tma,wgmma</code>) is shareable.</li>
+      <li>Compare: pick 2 to 4 GPUs from any view; the best value per row is highlighted and the URL is shareable.</li>
+    </ul>
     <h2>Rules of the sheet</h2>
     <ul>
       <li>Dense tensor rates only. Where a datasheet prints a sparse figure, the cell holds half of it and is marked derived.</li>
@@ -164,7 +179,7 @@ sup.src a:hover{text-decoration:underline;color:var(--ink)}
 </div>
 
 <footer class="foot">
-  <span>canitensor v1, data 2026-11-30. by <a href="https://namusanga.com">Nicholas Namusanga</a>.</span>
+  <span>gpuprops v1, data 2026-11-30. by <a href="https://namusanga.com">Nicholas Namusanga</a>.</span>
   <span>Spot an error? <a href="https://namusanga.com/contact/">Tell me</a> with the source.</span>
 </footer>
 
@@ -176,13 +191,22 @@ sup.src a:hover{text-decoration:underline;color:var(--ink)}
   var colByKey = {}; COLS.forEach(function (c) { colByKey[c.key] = c; });
   var bySlug = {}; GPUS.forEach(function (g) { bySlug[g.slug] = g; });
   var FEATS = ['cp_async', 'mbarrier', 'fp8tc', 'cluster', 'tma', 'wgmma', 'tcgen05'];
+  // "which GPUs have X" threshold chips: key (used in #has/ URLs), label, column, minimum value.
+  var PROPS = [
+    { key: 'smem200', label: '>= 200 KB smem/SM', col: 'smem_sm', min: 200 },
+    { key: 'l2_50', label: '>= 50 MB L2', col: 'l2', min: 50 },
+    { key: 'bw2000', label: '>= 2 TB/s', col: 'bw', min: 2000 },
+    { key: 'hbm', label: 'HBM', col: 'mem', re: /HBM/i },
+    { key: 'nvlink', label: 'NVLink', col: 'nvlink', min: 1 }
+  ];
+  var propByKey = {}; PROPS.forEach(function (p) { propByKey[p.key] = p; });
   var CARD_KEYS = ['sms', 'smem_sm', 'l2', 'bw', 'bf16', 'fp8', 'ridge'];
   var LS = window.localStorage;
 
   var state = {
-    q: '', arch: {}, feats: {}, sort: 'bf16', dir: -1,
-    groups: loadJSON('ct.groups', null),
-    cmp: loadJSON('ct.cmp', [])
+    q: '', arch: {}, feats: {}, props: {}, sort: 'bf16', dir: -1,
+    groups: loadJSON('gp.groups', null),
+    cmp: loadJSON('gp.cmp', [])
   };
   if (!state.groups) {
     state.groups = {};
@@ -191,11 +215,25 @@ sup.src a:hover{text-decoration:underline;color:var(--ink)}
   }
 
   function loadJSON(k, d) { try { var v = LS.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
-  function save() { LS.setItem('ct.cmp', JSON.stringify(state.cmp)); LS.setItem('ct.groups', JSON.stringify(state.groups)); }
+  function save() { LS.setItem('gp.cmp', JSON.stringify(state.cmp)); LS.setItem('gp.groups', JSON.stringify(state.groups)); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function num(v) { var m = /-?\d+(\.\d+)?/.exec(String(v).replace(/,/g, '')); return m ? parseFloat(m[0]) : null; }
   function archFamily(g) { return g.cells.arch.v.split(' ')[0]; }
   function isYes(v) { return /^yes/i.test(v); }
+  function hasProp(g, p) {
+    var v = g.cells[p.col].v;
+    if (p.re) return p.re.test(v);
+    var n = num(v); return n !== null && n >= p.min;
+  }
+  function hasQuery() {
+    return Object.keys(state.feats).filter(function (k) { return state.feats[k]; })
+      .concat(Object.keys(state.props).filter(function (k) { return state.props[k]; }));
+  }
+  function syncHasHash() {
+    if (currentView() !== 'table') return;
+    var q = hasQuery(), want = q.length ? '#has/' + q.join(',') : '';
+    if (location.hash !== want && !(want === '' && location.hash === '')) history.replaceState(null, '', location.pathname + location.search + want);
+  }
 
   // ---- cell rendering -------------------------------------------------
   function srcLinks(cell) {
@@ -225,9 +263,11 @@ sup.src a:hover{text-decoration:underline;color:var(--ink)}
     var terms = q ? q.split(/\s+/) : [];
     var archOn = Object.keys(state.arch).filter(function (k) { return state.arch[k]; });
     var featOn = Object.keys(state.feats).filter(function (k) { return state.feats[k]; });
+    var propOn = Object.keys(state.props).filter(function (k) { return state.props[k]; });
     var list = GPUS.filter(function (g) {
       if (archOn.length && archOn.indexOf(archFamily(g)) < 0) return false;
       for (var i = 0; i < featOn.length; i++) if (!isYes(g.cells[featOn[i]].v)) return false;
+      for (var j = 0; j < propOn.length; j++) if (!hasProp(g, propByKey[propOn[j]])) return false;
       if (!terms.length) return true;
       var hay = (g.name + ' ' + g.notes + ' ' + COLS.map(function (c) { return g.cells[c.key].v; }).join(' ')).toLowerCase();
       return terms.every(function (t) { return hay.indexOf(t) >= 0; });
@@ -248,7 +288,12 @@ sup.src a:hover{text-decoration:underline;color:var(--ink)}
   }
   function renderTable() {
     var list = filtered(), cols = visibleCols();
-    document.getElementById('count').textContent = list.length + ' of ' + GPUS.length + ' GPUs';
+    var q = hasQuery();
+    document.title = q.length ? 'Which GPUs have ' + q.map(function (k) { return colByKey[k] ? colByKey[k].label : propByKey[k].label; }).join(' and ') + '? | gpuprops' : 'gpuprops: any property of any GPU, in seconds';
+    document.getElementById('count').textContent = list.length + ' of ' + GPUS.length + ' GPUs' + (q.length ? ' have ' + q.map(function (k) { return colByKey[k] ? colByKey[k].label : propByKey[k].label; }).join(' + ') : '');
+    var link = document.getElementById('has-link');
+    link.hidden = !q.length; link.href = '#has/' + q.join(',');
+    link.dataset.copy = location.origin + location.pathname + '#has/' + q.join(',');
     var th = '<tr><th>GPU</th>' + cols.map(function (c) {
       return '<th class="' + (c.kind === 'num' ? 'num' : '') + (state.sort === c.key ? ' on' : '') + '" data-sort="' + c.key + '" title="' + esc(D.column_headers[c.key]) + '">' + esc(c.label) + (state.sort === c.key ? (state.dir < 0 ? ' \u25BE' : ' \u25B4') : '') + '</th>';
     }).join('') + '<th></th></tr>';
@@ -281,7 +326,10 @@ sup.src a:hover{text-decoration:underline;color:var(--ink)}
       return '<button class="chip' + (state.arch[f] ? ' on' : '') + '" data-arch="' + esc(f) + '">' + esc(f) + '</button>';
     }).join('');
     document.getElementById('feat-chips').innerHTML = FEATS.map(function (k) {
-      return '<button class="chip' + (state.feats[k] ? ' on' : '') + '" data-feat="' + k + '" title="Only GPUs with ' + esc(colByKey[k].label) + '">has ' + esc(colByKey[k].label) + '</button>';
+      return '<button class="chip' + (state.feats[k] ? ' on' : '') + '" data-feat="' + k + '" title="Only GPUs with ' + esc(colByKey[k].label) + '">' + esc(colByKey[k].label) + '</button>';
+    }).join('');
+    document.getElementById('prop-chips').innerHTML = PROPS.map(function (p) {
+      return '<button class="chip' + (state.props[p.key] ? ' on' : '') + '" data-prop="' + p.key + '" title="Only GPUs with ' + esc(colByKey[p.col].label) + (p.min ? ' at least ' + p.min : ' matching ' + p.label) + '">' + esc(p.label) + '</button>';
     }).join('');
     var sel = document.getElementById('sort');
     sel.innerHTML = COLS.filter(function (c) { return c.group !== 'text'; }).map(function (c) {
@@ -314,7 +362,7 @@ sup.src a:hover{text-decoration:underline;color:var(--ink)}
   function renderGPU(slug) {
     var g = bySlug[slug], el = document.getElementById('view-gpu');
     if (!g) { el.innerHTML = '<h1>Unknown GPU</h1><p><a href="#">Back to the table</a></p>'; return; }
-    document.title = g.name + ': specs, CUDA features, sources | canitensor';
+    document.title = g.name + ': every property, with sources | gpuprops';
     var html = '<p class="hint"><a href="#">All GPUs</a></p><h1>' + esc(g.name) + '</h1>' +
       '<p class="lede">' + esc(g.cells.arch.v) + ', <span class="mono">' + esc(g.cells.cc.v) + '</span>, ' + esc(g.cells.mem.v) + ', ' + esc(g.cells.bw.v) + ' GB/s</p>' +
       '<div class="actions">' + cmpBtn(g) + '<button class="btn small" data-copy="' + location.origin + location.pathname + '#gpu/' + g.slug + '">copy link</button></div>' +
@@ -334,7 +382,7 @@ sup.src a:hover{text-decoration:underline;color:var(--ink)}
   function renderCompare() {
     var el = document.getElementById('view-compare');
     var gs = state.cmp.map(function (s) { return bySlug[s]; }).filter(Boolean);
-    document.title = (gs.length ? gs.map(function (g) { return g.name; }).join(' vs ') : 'Compare GPUs') + ' | canitensor';
+    document.title = (gs.length ? gs.map(function (g) { return g.name; }).join(' vs ') : 'Compare GPUs') + ' | gpuprops';
     if (gs.length < 2) {
       el.innerHTML = '<h1>Compare GPUs</h1><p class="lede">Pick 2 to 4 GPUs with the "+ compare" buttons in the <a href="#">table</a>, or tap below.</p><div class="chips">' +
         GPUS.map(function (g) { return '<button class="chip cmp-toggle' + (state.cmp.indexOf(g.slug) >= 0 ? ' on' : '') + '" data-slug="' + g.slug + '">' + esc(g.name) + '</button>'; }).join('') + '</div>';
@@ -382,36 +430,44 @@ sup.src a:hover{text-decoration:underline;color:var(--ink)}
   function currentView() {
     var h = location.hash.replace(/^#\/?/, '');
     if (h.indexOf('gpu/') === 0) return 'gpu';
+    if (h.indexOf('has/') === 0) return 'table';
     if (h.indexOf('compare') === 0) return 'compare';
     if (h === 'about') return 'about';
     return 'table';
   }
   function route() {
     var h = location.hash.replace(/^#\/?/, ''), view = currentView();
+    if (h.indexOf('has/') === 0) {
+      state.feats = {}; state.props = {};
+      h.slice(4).split(',').forEach(function (k) {
+        if (FEATS.indexOf(k) >= 0) state.feats[k] = true; else if (propByKey[k]) state.props[k] = true;
+      });
+    }
     if (view === 'compare' && h.indexOf('compare/') === 0) {
       var sel = h.slice(8).split(',').filter(function (s) { return bySlug[s]; }).slice(0, 4);
       if (sel.length) { state.cmp = sel; save(); }
     }
     ['table', 'gpu', 'compare', 'about'].forEach(function (v) { document.getElementById('view-' + v).hidden = v !== view; });
     document.querySelectorAll('.views a').forEach(function (a) { a.classList.toggle('on', a.dataset.view === view); });
-    if (view === 'table') { document.title = 'canitensor: GPU specs and CUDA feature matrix'; renderControls(); renderTable(); }
+    if (view === 'table') { renderControls(); renderTable(); }
     else if (view === 'gpu') renderGPU(h.slice(4));
     else if (view === 'compare') { renderCompare(); if (state.cmp.length >= 2 && h !== 'compare/' + state.cmp.join(',')) history.replaceState(null, '', '#compare/' + state.cmp.join(',')); }
-    else if (view === 'about') { document.title = 'About canitensor'; document.getElementById('source-list').innerHTML = sourceList(Object.keys(SRC).sort(function (a, b) { return parseInt(a.slice(1)) - parseInt(b.slice(1)); })).replace(/<\/?ol[^>]*>/g, ''); }
+    else if (view === 'about') { document.title = 'About gpuprops'; document.getElementById('source-list').innerHTML = sourceList(Object.keys(SRC).sort(function (a, b) { return parseInt(a.slice(1)) - parseInt(b.slice(1)); })).replace(/<\/?ol[^>]*>/g, ''); }
     renderCmpBar();
     if (view !== 'table') window.scrollTo(0, 0);
   }
 
   // ---- events -------------------------------------------------------------
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-slug],[data-arch],[data-feat],[data-sort],[data-rm],[data-copy],#cmp-clear,#cmp-clear2,#sort-dir');
+    var t = e.target.closest('[data-slug],[data-arch],[data-feat],[data-prop],[data-sort],[data-rm],[data-copy],#cmp-clear,#cmp-clear2,#sort-dir');
     if (!t) return;
     if (t.dataset.slug) toggleCmp(t.dataset.slug);
     else if (t.dataset.arch) { state.arch[t.dataset.arch] = !state.arch[t.dataset.arch]; renderControls(); renderTable(); }
-    else if (t.dataset.feat) { state.feats[t.dataset.feat] = !state.feats[t.dataset.feat]; renderControls(); renderTable(); }
+    else if (t.dataset.feat) { state.feats[t.dataset.feat] = !state.feats[t.dataset.feat]; syncHasHash(); renderControls(); renderTable(); }
+    else if (t.dataset.prop) { state.props[t.dataset.prop] = !state.props[t.dataset.prop]; syncHasHash(); renderControls(); renderTable(); }
     else if (t.dataset.sort) { if (state.sort === t.dataset.sort) state.dir = -state.dir; else { state.sort = t.dataset.sort; state.dir = -1; } renderControls(); renderTable(); }
     else if (t.dataset.rm) { toggleCmp(t.dataset.rm); }
-    else if (t.dataset.copy) { navigator.clipboard && navigator.clipboard.writeText(t.dataset.copy); t.textContent = 'copied'; }
+    else if (t.dataset.copy) { e.preventDefault(); navigator.clipboard && navigator.clipboard.writeText(t.dataset.copy); t.textContent = 'copied'; }
     else if (t.id === 'cmp-clear' || t.id === 'cmp-clear2') { state.cmp = []; save(); if (currentView() === 'compare') location.hash = '#compare'; route(); }
     else if (t.id === 'sort-dir') { state.dir = -state.dir; renderControls(); renderTable(); }
   });
