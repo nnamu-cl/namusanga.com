@@ -1,0 +1,100 @@
+/* Source stylesheet. screen.css is GENERATED from this file by the Tailwind CLI; do not edit screen.css. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  ::selection { @apply bg-black text-themecolor; }
+}
+
+@layer components {
+  /* Naru dashed pill button */
+  .btn-dashed {
+    @apply inline-block cursor-pointer px-7 py-3 border-dashed border border-black rounded-full font-lora font-medium mt-6 transition ease-linear duration-100 hover:bg-black hover:text-white;
+  }
+  .btn-dashed.btn-disabled { @apply opacity-50 pointer-events-none border-black/30; }
+
+  /* Naru underline that draws in on hover */
+  .line-link, .nav-link {
+    @apply relative inline-block lg:before:content-[''] lg:before:absolute lg:before:-bottom-0.5 lg:before:left-0 lg:before:right-0 lg:before:h-px lg:before:bg-black lg:before:animate-lineOut lg:hover:before:animate-lineIn;
+  }
+  .nav-link.is-current { @apply italic; }
+
+  /* Mobile menu toggle (two lines) */
+  .toggle-lines {
+    @apply block w-full h-[10px] relative before:content-[''] before:absolute before:left-0 before:top-0 before:bg-black before:w-full before:h-[2px] before:transition before:duration-100 after:content-[''] after:absolute after:left-0 after:bottom-0 after:bg-black after:w-full after:h-[2px] after:transition after:duration-100 after:scale-x-75 hover:after:scale-x-100;
+  }
+  .header-nav.is-open { @apply !block; }
+
+  /* Naru blog list: alternating left/right rule */
+  .post-feed > .post-item:nth-child(odd), section > .post-item:nth-of-type(odd) { @apply border-l; }
+  .post-feed > .post-item:nth-child(even), section > .post-item:nth-of-type(even) { @apply border-r; }
+
+  /* Hover cursor (desktop only) */
+  .cursors {
+    @apply z-[1000] absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 pointer-events-none transition-all ease-linear duration-100 hidden lg:inline-block;
+  }
+  .cursors .mouse-caption, .cursors img { @apply absolute top-0 left-0 ml-2; }
+  .cursors .mouse-caption { @apply backdrop-blur bg-themecolor/50 px-6 py-5 whitespace-nowrap; }
+  .cursors img { @apply min-w-[300px] w-[300px]; }
+
+  .resume-box { @apply border-b border-dashed border-black/40 py-6 first-of-type:pt-0; }
+  .logo-item { @apply flex items-center gap-3 font-lora font-medium text-xl text-black/70; }
+  .logo-word { @apply font-lora italic text-2xl text-black/50; }
+
+  .field {
+    @apply bg-transparent w-full border border-black/40 border-dashed rounded-3xl px-6 py-3 text-black/80 placeholder:text-black/50 transition ease-out focus:outline-none focus:border-black;
+  }
+
+  /* Ghost members form states */
+  .subscribe-msg { @apply hidden mt-4 text-sm; }
+  .subscribe.success .subscribe-msg.success, .subscribe.error .subscribe-msg.error { @apply block; }
+  .subscribe.loading button { @apply opacity-60; }
+
+  /* Ghost pagination helper output */
+  .pagination { @apply flex justify-between items-center pt-10 font-poppins text-sm uppercase tracking-wider; }
+  .pagination a { @apply btn-dashed !mt-0 normal-case tracking-normal font-lora text-base; }
+}
+
+/* Article body: Ghost editor output (cards, code, math, migrated sidenotes) */
+.prose-naru { @apply max-w-3xl mx-auto text-lg leading-8 text-black/80; }
+.prose-naru > * + * { @apply mt-6; }
+.prose-naru h2 { @apply font-lora font-medium text-3xl lg:text-4xl text-black mt-14 mb-2 leading-tight; }
+.prose-naru h3 { @apply font-lora font-semibold text-2xl text-black mt-10 mb-1; }
+.prose-naru h4 { @apply font-lora font-semibold text-xl text-black mt-8; }
+.prose-naru a { @apply text-black underline decoration-black/30 underline-offset-4 hover:decoration-black; }
+.prose-naru strong { @apply text-black font-semibold; }
+.prose-naru ul { @apply list-disc pl-6 space-y-2; }
+.prose-naru ol { @apply list-decimal pl-6 space-y-2; }
+.prose-naru blockquote { @apply border-l-2 border-black pl-6 font-lora italic text-xl text-black; }
+.prose-naru hr { @apply border-0 border-t border-dashed border-black/40 my-12; }
+.prose-naru table { @apply w-full text-base border-collapse; }
+.prose-naru th { @apply text-left font-poppins font-medium text-sm uppercase tracking-wider border-b border-black py-2 pr-4; }
+.prose-naru td { @apply border-b border-black/15 py-2 pr-4 align-top; }
+.prose-naru :not(pre) > code { @apply font-mono text-[0.88em] bg-black/[0.06] rounded px-1.5 py-0.5 text-black [overflow-wrap:anywhere]; }
+.prose-naru pre {
+  @apply font-mono text-[0.86rem] leading-6 bg-[#F6F2EC] border border-black/10 rounded-2xl p-5 overflow-x-auto;
+}
+.prose-naru pre code { @apply bg-transparent p-0; }
+.prose-naru figure img { @apply mx-auto rounded-xl; }
+.prose-naru figcaption { @apply mt-3 text-center text-sm text-black/60 leading-6; }
+.prose-naru .katex-display { @apply overflow-x-auto overflow-y-hidden py-1; }
+
+/* Ghost card widths (required by gscan) */
+.prose-naru .kg-width-wide { @apply relative w-[calc(100vw-4rem)] max-w-5xl left-1/2 -translate-x-1/2; }
+.prose-naru .kg-width-full { @apply relative w-screen max-w-none left-1/2 -translate-x-1/2; }
+.prose-naru .kg-width-full img { @apply rounded-none; }
+.prose-naru .kg-toggle-card { @apply !bg-transparent !border-dashed !border-black/40 !rounded-2xl !shadow-none; }
+.prose-naru .kg-toggle-heading-text { @apply !font-lora !text-lg; }
+.prose-naru .kg-callout-card { @apply rounded-2xl; }
+.prose-naru .kg-bookmark-card a { @apply no-underline; }
+
+/* Prism token colours tuned for the beige code panel */
+.token.comment, .token.prolog, .token.doctype, .token.cdata { color: #8a8174; font-style: italic; }
+.token.keyword, .token.selector, .token.important, .token.atrule { color: #8b3a1f; }
+.token.string, .token.char, .token.attr-value, .token.regex { color: #4f6b2a; }
+.token.number, .token.boolean, .token.constant { color: #9a5b00; }
+.token.function, .token.class-name { color: #23518c; }
+.token.operator, .token.punctuation { color: #5b544b; }
+.token.macro, .token.directive, .token.property { color: #7a3e86; }

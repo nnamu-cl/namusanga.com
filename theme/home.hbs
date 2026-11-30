@@ -1,0 +1,78 @@
+{{!< default}}
+{{!-- Home, Naru layout. Hero text and stats: Ghost admin > Settings > Design > Homepage.
+      Work grid = posts tagged "Projects". Services and resume live in partials/. --}}
+
+{{!-- Hero --}}
+<section class="xl:flex py-12">
+    <div class="w-full xl:w-3/4">
+        <div data-hover-img="{{asset "img/portrait.jpg"}}">
+            <h1 class="font-medium text-5xl lg:text-6xl xl:text-7xl font-lora mb-3">{{@custom.hero_title}}</h1>
+            <p class="font-normal text-4xl lg:text-5xl xl:text-6xl font-lora leading-tight lg:leading-tight xl:leading-tight text-black/20 italic">{{@custom.hero_line}}</p>
+        </div>
+        <div class="mt-6 space-x-3">
+            <a class="btn-dashed" href="{{@site.url}}/contact/">{{@custom.hero_button}}</a>
+            {{#if @custom.resume_url}}<a class="btn-dashed" href="{{@custom.resume_url}}">Resume (PDF)</a>{{/if}}
+        </div>
+    </div>
+    <div class="w-full block space-y-5 md:flex md:space-y-0 xl:block xl:w-1/4 xl:space-y-6 xl:text-right pt-10 xl:pt-0">
+        <div class="w-full md:w-1/3 xl:w-full">
+            <h2 class="text-4xl font-lora font-medium">{{@custom.stat_1_value}}</h2>
+            <span class="text-black/60">{{@custom.stat_1_label}}</span>
+        </div>
+        <div class="w-full md:w-1/3 xl:w-full">
+            <h2 class="text-4xl font-lora font-medium">{{@custom.stat_2_value}}</h2>
+            <span class="text-black/60">{{@custom.stat_2_label}}</span>
+        </div>
+        <div class="w-full md:w-1/3 xl:w-full">
+            <h2 class="text-4xl font-lora font-medium">{{@custom.stat_3_value}}</h2>
+            <span class="text-black/60">{{@custom.stat_3_label}}</span>
+        </div>
+    </div>
+</section>
+
+{{!-- Work --}}
+<section>
+    <div class="grid lg:grid-cols-2 gap-10 lg:gap-14">
+        {{#get "posts" filter="tag:projects" limit="4" include="tags"}}
+        {{#foreach posts}}{{> project-item}}{{/foreach}}
+        {{/get}}
+    </div>
+    <div class="text-center mt-6">
+        <a class="btn-dashed mt-6" href="{{@site.url}}/work/">View all work</a>
+    </div>
+</section>
+
+{{!-- Services --}}
+{{> services}}
+
+{{!-- Worked with --}}
+<section class="pb-16 my-4">
+    <h6 class="text-center mb-8 font-poppins font-medium text-sm tracking-wider uppercase text-black/60">Engineering for teams at</h6>
+    <div class="flex flex-wrap justify-center items-center gap-x-16 gap-y-8">
+        <div class="logo-item"><img src="{{asset "img/logo-jugo.jpg"}}" alt="Jugo" class="h-16 w-16 rounded-full"><span>Jugo</span></div>
+        <div class="logo-item"><img src="{{asset "img/logo-union-one.png"}}" alt="Union One" class="h-16 w-16 rounded-full"><span>Union One</span></div>
+        <div class="logo-item"><span class="logo-word">NitroSpark AI</span></div>
+    </div>
+</section>
+
+{{!-- Resume --}}
+{{> resume}}
+
+{{!-- Latest writing --}}
+<section class="pt-20">
+    <div class="pb-6 text-center">
+        <h2 class="font-medium text-5xl font-lora">Latest writing</h2>
+    </div>
+    {{#get "posts" limit="2" include="tags"}}
+    {{#foreach posts}}{{> post-item}}{{/foreach}}
+    {{/get}}
+    <div class="text-center mt-4">
+        <a class="btn-dashed mt-6" href="{{@site.url}}/blog/">All writing</a>
+    </div>
+</section>
+
+{{!-- Contact --}}
+<section class="py-16 text-center">
+    <a href="mailto:{{@custom.contact_email}}" class="font-lora text-black/20 italic text-4xl md:text-5xl lg:text-6xl xl:text-7xl hover:text-black/60 transition">{{@custom.contact_email}}</a>
+    {{> subscribe}}
+</section>

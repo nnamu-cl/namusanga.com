@@ -105,10 +105,9 @@ grey n/p = not published, dim n/a = absent, superscript S-ids link to the docume
 3. `gpus/deploy.sh` (rsync dist/ to /opt/namusanga/gpus; Caddy serves from disk, 5 min cache).
 4. Commit `gpus/` (data + src + dist) so the repo always holds what is live.
 
-Going public (after Nich's review): delete the `header X-Robots-Tag "noindex"` line in
-`deploy/Caddyfile` and the `<meta name="robots" content="noindex">` line in
-`gpus/src/template.html`, run `gpus/deploy.sh --caddy`, add a "GPUs" link to the theme nav
-(`theme/partials/header.hbs`) and a post announcing it, submit `/gpus/` in Google Search Console.
+Went public 30 Nov 2026: noindex header and meta removed, "GPUs" in the theme header nav and
+"GPU props" in the footer, OG card, JSON-LD, static no-JS table, `/gpus/sitemap.xml` (see
+README "Published"). Still Nich's: submit the sitemap in Search Console, write the announcing post.
 
 ## 6. v1 scope (shipped)
 
@@ -121,7 +120,7 @@ Going public (after Nich's review): delete the `header X-Robots-Tag "noindex"` l
   are attribute-rows so 2 to 4 GPUs fit a 390 px screen with horizontal scroll only.
 - Compare: pick up to 4 from any view, shareable URL, best value per row highlighted.
 - Detail: all 37 attributes grouped, derived reasoning and notes inline, sources used on page.
-- Preview mode: X-Robots-Tag noindex + meta noindex; not linked from the site.
+- Public since 30 Nov 2026 (was preview: noindex + unlinked); linked from the site nav and footer.
 
 ## 7. Stubbed or deferred
 
@@ -129,7 +128,7 @@ Going public (after Nich's review): delete the `header X-Robots-Tag "noindex"` l
 - No JSON schema or CI check beyond build.py's own assertions.
 - Clock/TDP/TFLOPS blank for the laptop 2070 Super Max-Q; boost clock blank for T4, H200,
   B200, GB200; L2 blank for A10 and L4 (NVIDIA does not publish them; TechPowerUp blocked).
-- No analytics. No dark mode. No Open Graph image.
+- No analytics. No dark mode. (OG image added 30 Nov: `src/og.png` from `og.py`.)
 - Domain not registered; gpuprops is a page title and a heading, not yet a domain.
 - Threshold chips are a fixed list in app.js (PROPS); an arbitrary "column >= value" query
   builder is v2.

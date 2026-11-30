@@ -1,0 +1,75 @@
+{
+  "name": "namusanga",
+  "description": "Ghost theme for namusanga.com. Design ported from the Naru personal portfolio template (Envato Elements licence, project namusanga.com).",
+  "version": "1.0.0",
+  "engines": {
+    "ghost": ">=6.0.0"
+  },
+  "license": "UNLICENSED",
+  "author": {
+    "name": "Nicholas Namusanga",
+    "email": "hey@namusanga.com",
+    "url": "https://namusanga.com"
+  },
+  "keywords": ["ghost-theme"],
+  "scripts": {
+    "css": "tailwindcss -i assets/css/src.css -o assets/css/screen.css --minify",
+    "css:watch": "tailwindcss -i assets/css/src.css -o assets/css/screen.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  },
+  "config": {
+    "posts_per_page": 12,
+    "image_sizes": {
+      "s": { "width": 480 },
+      "m": { "width": 960 },
+      "l": { "width": 1600 },
+      "xl": { "width": 2400 }
+    },
+    "card_assets": true,
+    "custom": {
+      "hero_title": {
+        "type": "text",
+        "default": "Hi! I'm Nicholas Namusanga.",
+        "group": "homepage"
+      },
+      "hero_line": {
+        "type": "text",
+        "default": "I build and tune the CUDA kernels behind fast AI and HPC workloads.",
+        "group": "homepage"
+      },
+      "hero_button": {
+        "type": "text",
+        "default": "Let's talk",
+        "group": "homepage"
+      },
+      "stat_1_value": { "type": "text", "default": "26x", "group": "homepage" },
+      "stat_1_label": { "type": "text", "default": "QMC sampling speed-up", "group": "homepage" },
+      "stat_2_value": { "type": "text", "default": "-27%", "group": "homepage" },
+      "stat_2_label": { "type": "text", "default": "P95 frame latency, Blackwell", "group": "homepage" },
+      "stat_3_value": { "type": "text", "default": "10+", "group": "homepage" },
+      "stat_3_label": { "type": "text", "default": "Years of low-level C++", "group": "homepage" },
+      "contact_email": {
+        "type": "text",
+        "default": "hey@namusanga.com"
+      },
+      "location": {
+        "type": "text",
+        "default": "United Kingdom · remote"
+      },
+      "linkedin_url": {
+        "type": "text",
+        "default": "https://www.linkedin.com/in/nichwithn/"
+      },
+      "github_url": {
+        "type": "text",
+        "default": "https://github.com/nnamu-cl"
+      },
+      "resume_url": {
+        "type": "text",
+        "default": "/resume/nicholas_namusanga_cuda_kernel_engineer.pdf"
+      }
+    }
+  }
+}

@@ -15,14 +15,18 @@ www.{$SITE_HOST} {
 		-Server
 	}
 
-	# canitensor: static GPU reference app (gpus/dist in the repo, rsynced to /opt/namusanga/gpus,
+	# gpuprops: static GPU property lookup (gpus/dist in the repo, rsynced to /opt/namusanga/gpus,
 	# mounted read-only into the caddy container at /srv/gpus). Served next to Ghost, no Ghost involvement.
+	# Public since 30 Nov 2026 (no X-Robots-Tag; /gpus/sitemap.xml and /gpus/robots.txt are plain files).
 	redir /gpus /gpus/ permanent
 	handle_path /gpus/* {
 		root * /srv/gpus
-		# Preview: unlisted and not indexed until Nich approves. Remove this header to go public.
-		header X-Robots-Tag "noindex"
-		header Cache-Control "public, max-age=300"
+		# HTML and the sitemap change with every data deploy: short cache. Data downloads and the
+		# OG card are stable between deploys: a day, revalidated.
+		@static path *.png *.csv *.json *.md *.txt
+		@page not path *.png *.csv *.json *.md *.txt
+		header @static Cache-Control "public, max-age=86400, stale-while-revalidate=3600"
+		header @page Cache-Control "public, max-age=300, stale-while-revalidate=600"
 		file_server
 	}
 

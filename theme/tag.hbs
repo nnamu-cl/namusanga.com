@@ -1,0 +1,12 @@
+{{!< default}}
+{{#tag}}
+<div class="pt-16 pb-10 text-center">
+    <h6 class="font-poppins font-medium text-sm tracking-wider uppercase text-black/60 mb-3">Topic</h6>
+    <h1 class="font-medium text-5xl lg:text-6xl xl:text-7xl font-lora">{{name}}</h1>
+    {{#if description}}<p class="mt-4 text-black/60 text-lg max-w-2xl mx-auto">{{description}}</p>{{/if}}
+</div>
+{{/tag}}
+<div class="post-feed">
+    {{#foreach posts}}{{> post-item}}{{/foreach}}
+</div>
+{{pagination}}

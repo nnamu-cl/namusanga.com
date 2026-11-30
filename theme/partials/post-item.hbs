@@ -1,0 +1,11 @@
+{{!-- Naru blog list item: alternating side border, hover image follows the cursor --}}
+<article class="post-item p-8 md:p-10 lg:p-14 border-b border-black" {{#if feature_image}}data-hover-img="{{img_url feature_image size="s"}}"{{/if}}>
+    <ul class="text-sm font-poppins font-medium uppercase tracking-wider text-black/80 space-x-3 mb-3">
+        <li class="list-none inline-block"><time datetime="{{date format="YYYY-MM-DD"}}">{{date format="D MMM YYYY"}}</time></li>
+        {{#primary_tag}}<li class="list-none inline-block">{{name}}</li>{{/primary_tag}}
+        <li class="list-none inline-block">{{reading_time}}</li>
+    </ul>
+    <h2 class="font-medium text-3xl lg:text-5xl font-lora mb-3"><a href="{{url}}">{{title}}</a></h2>
+    <p class="text-black/60 leading-8 text-lg mb-1">{{excerpt words="40"}}</p>
+    <a class="btn-dashed mt-6" href="{{url}}">Read more</a>
+</article>

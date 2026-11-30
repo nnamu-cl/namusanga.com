@@ -1,0 +1,15 @@
+{{!< default}}
+{{#post}}
+<article class="{{post_class}}">
+    {{#match @page.show_title_and_feature_image}}
+    <header class="pt-16 pb-12 text-center">
+        <h1 class="font-medium text-5xl lg:text-6xl xl:text-7xl font-lora">{{title}}</h1>
+        {{#if custom_excerpt}}<p class="mt-6 text-xl text-black/60 font-lora italic max-w-3xl mx-auto">{{custom_excerpt}}</p>{{/if}}
+    </header>
+    {{#if feature_image}}<img src="{{img_url feature_image size="l"}}" alt="{{title}}" class="w-full mb-12">{{/if}}
+    {{/match}}
+    <div class="gh-content prose-naru">
+        {{content}}
+    </div>
+</article>
+{{/post}}

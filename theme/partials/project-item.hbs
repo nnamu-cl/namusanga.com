@@ -1,0 +1,17 @@
+<div class="project-item" data-hover-caption="{{title}}">
+    <a href="{{url}}">
+        <div class="overflow-hidden aspect-[4/3] bg-black/5">
+            {{#if feature_image}}
+            <img srcset="{{img_url feature_image size="m"}} 960w, {{img_url feature_image size="l"}} 1600w"
+                 sizes="(max-width: 1024px) 100vw, 50vw" src="{{img_url feature_image size="l"}}"
+                 alt="{{title}}" loading="lazy"
+                 class="w-full h-full object-cover hover:scale-105 transition duration-500 ease-custom">
+            {{/if}}
+        </div>
+        <div class="flex justify-between gap-4 pt-3 lg:hidden">
+            <h4 class="text-xl font-lora font-semibold">{{title}}</h4>
+            <span class="text-black/60 shrink-0">{{primary_tag.name}}</span>
+        </div>
+        {{#if custom_excerpt}}<p class="pt-3 text-black/60 leading-7">{{custom_excerpt}}</p>{{/if}}
+    </a>
+</div>

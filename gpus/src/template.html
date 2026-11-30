@@ -5,43 +5,71 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>gpuprops: look up any property of any GPU, or which GPUs have it</title>
 <meta name="description" content="Look up any property of {{COUNT}} NVIDIA and AMD GPUs in seconds: SM count, sm_XX targets, shared memory, L2, bandwidth, dense tensor rates, TMA, wgmma, tcgen05, FP8, ridge points. Or ask which GPUs have a given property. Every number links to its NVIDIA or AMD source.">
-<meta name="robots" content="noindex">
+<meta name="author" content="Nicholas Namusanga">
+<link rel="canonical" href="https://namusanga.com/gpus/">
+<link rel="author" href="https://namusanga.com/">
+<link rel="sitemap" type="application/xml" href="https://namusanga.com/gpus/sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="gpuprops by Nicholas Namusanga">
+<meta property="og:url" content="https://namusanga.com/gpus/">
 <meta property="og:title" content="gpuprops: any property of any GPU, in seconds">
-<meta property="og:description" content="Sourced GPU property sheet. Look up one GPU, filter to the GPUs that have a property, compare up to 4 side by side.">
+<meta property="og:description" content="Sourced GPU property sheet for {{COUNT}} NVIDIA and AMD GPUs. Look up one GPU, filter to the GPUs that have a property, compare up to 4 side by side.">
+<meta property="og:image" content="https://namusanga.com/gpus/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="gpuprops: any property of any GPU, or which GPUs have it, in seconds. By Nicholas Namusanga.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@hey_namusanga">
+<meta name="twitter:creator" content="@hey_namusanga">
+<meta name="twitter:title" content="gpuprops: any property of any GPU, in seconds">
+<meta name="twitter:description" content="Sourced GPU property sheet for {{COUNT}} NVIDIA and AMD GPUs. Look up one GPU, filter to the GPUs that have a property, compare up to 4 side by side.">
+<meta name="twitter:image" content="https://namusanga.com/gpus/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111'/%3E%3Ctext x='16' y='22' font-size='16' text-anchor='middle' fill='%23EBE5DC' font-family='monospace'%3Egp%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Open+Sans:wght@400;500;600&family=Poppins:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+<script type="application/ld+json">/*JSONLD*/</script>
 <style>/*CSS*/</style>
 </head>
 <body>
+<a class="skip" href="#app" id="skip">Skip to content</a>
 <header class="top">
-  <a class="brand" href="#"><span class="mark">gp</span><span class="word">gpuprops</span></a>
-  <nav class="views">
+  <div class="brandrow">
+    <a class="brand" href="./"><span class="mark" aria-hidden="true">gp</span><span class="word">gpuprops</span></a>
+    <a class="by" href="https://namusanga.com/" rel="author">by Nicholas Namusanga</a>
+  </div>
+  <nav class="views" aria-label="Views">
     <a href="#" data-view="table">Table</a>
     <a href="#compare" data-view="compare">Compare <span id="cmp-count" class="pill" hidden>0</span></a>
     <a href="#about" data-view="about">About</a>
   </nav>
 </header>
 
-<main id="app">
+<main id="app" tabindex="-1">
   <section id="view-table" class="view">
     <h1>Any property of any GPU, or which GPUs have it, in seconds.</h1>
     <p class="lede">{{COUNT}} GPUs, 37 properties each: SM count, sm_XX and 'a' targets, shared memory, L2, bandwidth, dense tensor rates, TMA / wgmma / tcgen05, derived ridge points. Type a GPU to look one up, tap a chip to list the GPUs that have a property. Every number links to the NVIDIA or AMD document it came from.</p>
     <div class="controls">
       <input id="q" type="search" placeholder="Look up: h100, sm_90, hopper, tma, gddr..." autocomplete="off" aria-label="Search GPUs and properties">
-      <div class="chips" id="arch-chips" aria-label="Filter by architecture"></div>
-      <div class="chips has" aria-label="Which GPUs have"><span class="chip-label">which GPUs have</span><span id="feat-chips"></span><span id="prop-chips"></span></div>
+      <div class="chips" id="arch-chips" role="group" aria-label="Filter by architecture"></div>
+      <div class="chips has" role="group" aria-label="Which GPUs have"><span class="chip-label" aria-hidden="true">which GPUs have</span><span id="feat-chips"></span><span id="prop-chips"></span></div>
       <div class="row">
         <label>Sort <select id="sort"></select></label>
         <button id="sort-dir" class="btn" title="Toggle sort direction">desc</button>
         <details class="cols"><summary>Columns</summary><div id="group-toggles"></div></details>
-        <span id="count" class="muted"></span>
+        <span id="count" class="muted" aria-live="polite"></span>
         <a id="has-link" class="muted" href="#" hidden>copy this query</a>
       </div>
     </div>
     <div id="cards" class="cards"></div>
-    <div class="table-wrap"><table id="table"><thead></thead><tbody></tbody></table></div>
+    <div class="table-wrap"><table id="table"><caption class="sr-only">GPU properties</caption><thead></thead><tbody></tbody></table></div>
     <p class="legend"><span class="derived">amber italic</span> = derived (hover or tap for how). <span class="np">n/p</span> = not published in any fetched NVIDIA/AMD document; left blank on purpose. <span class="na">n/a</span> = feature or unit absent. <sup class="src">S3</sup> = source; tap to open.</p>
+    <!-- Static copy of the sheet for readers and crawlers without JavaScript. app.js hides it once the live table renders. -->
+    <section id="static" class="static">
+      <h2>All {{COUNT}} GPUs at a glance</h2>
+      <p>This is the plain HTML copy of the sheet. With JavaScript on, the table above searches, filters, sorts and compares the same data. Download: <a href="gpus.csv">gpus.csv</a>, <a href="gpus.json">gpus.json</a>, <a href="SOURCES.md">SOURCES.md</a>.</p>
+      <div class="table-wrap static-wrap">/*FALLBACK*/</div>
+    </section>
   </section>
 
   <section id="view-gpu" class="view" hidden></section>
@@ -67,6 +95,8 @@
     <p>Single source of truth is one CSV plus a provenance file, regenerated by one script. Download: <a href="gpus.csv">gpus.csv</a>, <a href="gpus.json">gpus.json</a>, <a href="SOURCES.md">SOURCES.md</a>.</p>
     <h2>Sources</h2>
     <ol id="source-list"></ol>
+    <h2>Author</h2>
+    <p>gpuprops is built and maintained by <a href="https://namusanga.com/" rel="author">Nicholas Namusanga</a>, GPU kernel engineer. Corrections with a source are welcome through the <a href="https://namusanga.com/contact/">contact page</a>.</p>
   </section>
 </main>
 
@@ -77,7 +107,7 @@
 </div>
 
 <footer class="foot">
-  <span>gpuprops v1, data {{GENERATED}}. by <a href="https://namusanga.com">Nicholas Namusanga</a>.</span>
+  <span>gpuprops v1, data {{GENERATED}}. by <a href="https://namusanga.com/" rel="author">Nicholas Namusanga</a>.</span>
   <span>Spot an error? <a href="https://namusanga.com/contact/">Tell me</a> with the source.</span>
 </footer>
 

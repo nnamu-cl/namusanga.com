@@ -1,0 +1,12 @@
+{{#if @site.members_enabled}}
+<form class="subscribe mx-auto max-w-xl mt-10 text-center" data-members-form="subscribe">
+    <p class="text-black/60 mb-4">New write-ups by email: the kernel, the numbers, what Nsight said. One email per article.</p>
+    <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <input data-members-email type="email" required placeholder="you@company.com" aria-label="Email address"
+               class="flex-1 bg-transparent border border-dashed border-black rounded-full px-6 py-3 font-opensans placeholder:text-black/40 focus:outline-none focus:border-solid">
+        <button type="submit" class="btn-dashed !mt-0">Subscribe</button>
+    </div>
+    <p class="subscribe-msg success">Check your inbox to confirm the subscription.</p>
+    <p class="subscribe-msg error">That did not go through. Please try again.</p>
+</form>
+{{/if}}

@@ -108,9 +108,9 @@
     var link = document.getElementById('has-link');
     link.hidden = !q.length; link.href = '#has/' + q.join(',');
     link.dataset.copy = location.origin + location.pathname + '#has/' + q.join(',');
-    var th = '<tr><th>GPU</th>' + cols.map(function (c) {
-      return '<th class="' + (c.kind === 'num' ? 'num' : '') + (state.sort === c.key ? ' on' : '') + '" data-sort="' + c.key + '" title="' + esc(D.column_headers[c.key]) + '">' + esc(c.label) + (state.sort === c.key ? (state.dir < 0 ? ' \u25BE' : ' \u25B4') : '') + '</th>';
-    }).join('') + '<th></th></tr>';
+    var th = '<tr><th scope="col">GPU</th>' + cols.map(function (c) {
+      return '<th scope="col" class="' + (c.kind === 'num' ? 'num' : '') + (state.sort === c.key ? ' on' : '') + '" data-sort="' + c.key + '" title="' + esc(D.column_headers[c.key]) + '"' + (state.sort === c.key ? ' aria-sort="' + (state.dir < 0 ? 'descending' : 'ascending') + '"' : '') + '>' + esc(c.label) + (state.sort === c.key ? (state.dir < 0 ? ' \u25BE' : ' \u25B4') : '') + '</th>';
+    }).join('') + '<th scope="col"><span class="sr-only">Compare</span></th></tr>';
     document.querySelector('#table thead').innerHTML = th;
     document.querySelector('#table tbody').innerHTML = list.map(function (g) {
       return '<tr><td><a href="#gpu/' + g.slug + '">' + esc(g.name) + '</a></td>' + cols.map(function (c) {
@@ -159,7 +159,7 @@
   function kvRows(g, keys) {
     return keys.map(function (k) {
       var c = colByKey[k];
-      return '<tr><th title="' + esc(D.column_headers[k]) + '">' + esc(c.label) + '</th><td>' + cellHTML(g.cells[k], c) + (g.cells[k].d ? '<div class="hint">derived: ' + esc(g.cells[k].d) + '</div>' : '') + (g.cells[k].n ? '<div class="hint">' + esc(g.cells[k].n) + '</div>' : '') + '</td></tr>';
+      return '<tr><th scope="row" title="' + esc(D.column_headers[k]) + '">' + esc(c.label) + '</th><td>' + cellHTML(g.cells[k], c) + (g.cells[k].d ? '<div class="hint">derived: ' + esc(g.cells[k].d) + '</div>' : '') + (g.cells[k].n ? '<div class="hint">' + esc(g.cells[k].n) + '</div>' : '') + '</td></tr>';
     }).join('');
   }
   function usedSources(gs) {
@@ -185,7 +185,7 @@
     D.groups.forEach(function (grp) {
       var keys = COLS.filter(function (c) { return c.group === grp.key; }).map(function (c) { return c.key; });
       if (!keys.length) return;
-      html += '<tr class="grp"><th colspan="2">' + esc(grp.label) + '</th></tr>' + kvRows(g, keys);
+      html += '<tr class="grp"><th scope="colgroup" colspan="2">' + esc(grp.label) + '</th></tr>' + kvRows(g, keys);
     });
     html += '</table><h2>Sources used on this page</h2>' + sourceList(usedSources([g]));
     el.innerHTML = html;
@@ -205,17 +205,17 @@
     var html = '<p class="hint"><a href="#">All GPUs</a></p><h1>' + gs.map(function (g) { return esc(g.name); }).join(' <span class="muted">vs</span> ') + '</h1>' +
       '<div class="actions"><button class="btn small" data-copy="' + location.origin + location.pathname + '#compare/' + gs.map(function (g) { return g.slug; }).join(',') + '">copy link</button><button class="btn small" id="cmp-clear2">clear</button></div>' +
       '<p class="hint">Green = best of the selected GPUs for that row (higher is better except TDP and ridge point).</p>' +
-      '<div class="cmp-wrap"><table class="kv cmp"><thead><tr><th></th>' + gs.map(function (g) { return '<th><a href="#gpu/' + g.slug + '">' + esc(g.name) + '</a></th>'; }).join('') + '</tr></thead><tbody>';
+      '<div class="cmp-wrap"><table class="kv cmp"><thead><tr><th scope="col"><span class="sr-only">Property</span></th>' + gs.map(function (g) { return '<th scope="col"><a href="#gpu/' + g.slug + '">' + esc(g.name) + '</a></th>'; }).join('') + '</tr></thead><tbody>';
     D.groups.forEach(function (grp) {
       var cols = COLS.filter(function (c) { return c.group === grp.key; });
       if (!cols.length) return;
-      html += '<tr class="grp"><th colspan="' + (gs.length + 1) + '">' + esc(grp.label) + '</th></tr>';
+      html += '<tr class="grp"><th scope="colgroup" colspan="' + (gs.length + 1) + '">' + esc(grp.label) + '</th></tr>';
       cols.forEach(function (c) {
         var best = null, dir = HIGHER_BETTER[c.key];
         if (dir) {
           gs.forEach(function (g) { var n = num(g.cells[c.key].v); if (n !== null && (best === null || n * dir > best * dir)) best = n; });
         }
-        html += '<tr><th title="' + esc(D.column_headers[c.key]) + '">' + esc(c.label) + '</th>' + gs.map(function (g) {
+        html += '<tr><th scope="row" title="' + esc(D.column_headers[c.key]) + '">' + esc(c.label) + '</th>' + gs.map(function (g) {
           var n = num(g.cells[c.key].v), isBest = dir && best !== null && n === best && gs.length > 1;
           return '<td class="' + (isBest ? 'best' : '') + '">' + cellHTML(g.cells[c.key], c) + '</td>';
         }).join('') + '</tr>';
@@ -230,7 +230,7 @@
     pill.hidden = !state.cmp.length; pill.textContent = state.cmp.length;
     bar.hidden = !state.cmp.length || currentView() === 'compare';
     document.getElementById('cmp-items').innerHTML = state.cmp.map(function (s) {
-      return '<span>' + esc(bySlug[s] ? bySlug[s].name : s) + '<b data-rm="' + s + '" title="remove">\u00D7</b></span>';
+      return '<span>' + esc(bySlug[s] ? bySlug[s].name : s) + '<button type="button" data-rm="' + s + '" aria-label="Remove ' + esc(bySlug[s] ? bySlug[s].name : s) + ' from compare">\u00D7</button></span>';
     }).join('');
     document.getElementById('cmp-go').textContent = state.cmp.length < 2 ? 'Pick ' + (2 - state.cmp.length) + ' more' : 'Compare ' + state.cmp.length;
   }
@@ -290,6 +290,11 @@
   document.getElementById('group-toggles').addEventListener('change', function (e) {
     if (e.target.dataset.group) { state.groups[e.target.dataset.group] = e.target.checked; save(); renderTable(); }
   });
+  document.getElementById('skip').addEventListener('click', function (e) {
+    e.preventDefault(); document.getElementById('app').focus();
+  });
+  // The static copy of the sheet is for readers and crawlers without JS; the live table replaces it.
+  document.getElementById('static').hidden = true;
   window.addEventListener('hashchange', route);
   route();
 })();

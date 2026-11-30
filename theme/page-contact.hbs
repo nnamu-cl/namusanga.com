@@ -1,0 +1,45 @@
+{{!< default}}
+{{!-- /contact/ (page slug "contact"): Naru contact layout. The intro text is the page body. --}}
+{{#post}}
+<div class="pt-16 pb-10 text-center">
+    <h1 class="font-medium text-5xl lg:text-6xl xl:text-7xl font-lora">Get in touch</h1>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-0 md:gap-10 xl:gap-12">
+    <div class="p-8 border-r border-b border-black">
+        <h5 class="font-lora font-semibold text-xl mb-1">Email</h5>
+        <p class="text-black/60"><a class="line-link" href="mailto:{{@custom.contact_email}}">{{@custom.contact_email}}</a></p>
+    </div>
+    <div class="p-8 border-l border-b md:border-l-0 md:border-r border-black">
+        <h5 class="font-lora font-semibold text-xl mb-1">Based in</h5>
+        <p class="text-black/60">{{@custom.location}}</p>
+    </div>
+    <div class="p-8 border-r border-b md:border-r-0 md:border-l border-black">
+        <h5 class="font-lora font-semibold text-xl mb-1">Elsewhere</h5>
+        <p class="text-black/60 space-x-3">
+            {{#if @custom.linkedin_url}}<a class="line-link" href="{{@custom.linkedin_url}}" rel="noopener">LinkedIn</a>{{/if}}
+            {{#if @custom.github_url}}<a class="line-link" href="{{@custom.github_url}}" rel="noopener">GitHub</a>{{/if}}
+            {{#if @custom.resume_url}}<a class="line-link" href="{{@custom.resume_url}}">Resume</a>{{/if}}
+        </p>
+    </div>
+</div>
+
+<div class="grid lg:grid-cols-2 gap-10 lg:gap-14 pt-14">
+    <div class="gh-content prose-naru !max-w-none">{{content}}</div>
+    <form id="contactForm" data-email="{{@custom.contact_email}}" class="space-y-6">
+        <div>
+            <label for="cName" class="block font-poppins font-medium text-sm tracking-wider uppercase mb-2">Name</label>
+            <input id="cName" type="text" required class="field" placeholder="Your name">
+        </div>
+        <div>
+            <label for="cCompany" class="block font-poppins font-medium text-sm tracking-wider uppercase mb-2">Company</label>
+            <input id="cCompany" type="text" class="field" placeholder="Optional">
+        </div>
+        <div>
+            <label for="cMsg" class="block font-poppins font-medium text-sm tracking-wider uppercase mb-2">The workload</label>
+            <textarea id="cMsg" rows="5" required class="field" placeholder="What runs, on what GPU, and what number would make it a win."></textarea>
+        </div>
+        <button type="submit" class="btn-dashed">Write the email</button>
+        <p class="text-black/60 text-sm">Opens your mail app with the brief filled in, addressed to {{@custom.contact_email}}.</p>
+    </form>
+</div>
+{{/post}}

@@ -6,13 +6,20 @@ naru-tailwind-nextjs-personal-portfolio-template-*.zip in repo root, gitignored)
 Original live demo for side-by-side comparison: https://naru.flatheme.net/
 Audience: CTOs, ML infra leads, hiring managers. Work on branch `ghost-rebuild`; `main` untouched.
 
-## canitensor (2026-11-30): GPU reference app at https://namusanga.com/gpus/ (PREVIEW, noindex, unlinked)
-- Static app in gpus/ (see gpus/PLAN.md, gpus/README.md). Caddy `handle_path /gpus/*` serves
+## gpuprops (2026-11-30): GPU property lookup at https://namusanga.com/gpus/ (PUBLIC since 30 Nov, linked, indexable)
+- Static app in gpus/ (see gpus/PLAN.md, gpus/README.md "Published"). Caddy `handle_path /gpus/*` serves
   /opt/namusanga/gpus (volume `./gpus:/srv/gpus:ro` in docker-compose.prod.yml). Ghost untouched.
-- Update: edit gpus/data/*, then `gpus/deploy.sh` (build + rsync). `--caddy` only if Caddyfile changed.
-- Go public after Nich's review: drop the noindex header (deploy/Caddyfile) and meta (gpus/src/template.html),
-  `gpus/deploy.sh --caddy`, add nav link in theme/partials/header.hbs.
+- Update: edit gpus/data/*, then `gpus/deploy.sh` (build + rsync). `--caddy` only if Caddyfile changed
+  (it rsyncs `--inplace` and runs `caddy reload`: the Caddyfile is a single-file bind mount, so a
+  replaced inode is invisible inside the container; `up -d` alone does not reload).
+- Linked from theme/partials/header.hbs ("GPUs", hardcoded after the Ghost nav loop, not a Navigation
+  setting) and footer.hbs ("GPU props"). SEO: canonical, OG/Twitter with /gpus/og.png, JSON-LD, static
+  no-JS table, /gpus/sitemap.xml. Not in Ghost's sitemap or /robots.txt: Nich submits the sitemap in
+  Search Console. Cloudflare caches /gpus/*.png,csv,json,md: purge after changing them (token in .env).
+- Theme nav fix (same deploy): `{{url absolute="true"}}` on `@site.navigation` items rendered the site
+  root for every link on Ghost 6 (also on dev); `{{./url}}` reads the item's url. Footer likewise.
 - ufw `limit` on 22 refuses SSH after ~6 connections in 30 s; wait a minute and retry.
+- Admin API calls need a browser User-Agent (Cloudflare); deploy/ghost_admin.py sets one.
 
 ## State (2026-11-28 ~08:15 UTC)
 - PRODUCTION LIVE: https://namusanga.com on VPS "small-vps" (Vultr 45.77.53.204, Ubuntu 24.04,

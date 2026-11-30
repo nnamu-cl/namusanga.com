@@ -5,24 +5,49 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>gpuprops: look up any property of any GPU, or which GPUs have it</title>
 <meta name="description" content="Look up any property of 16 NVIDIA and AMD GPUs in seconds: SM count, sm_XX targets, shared memory, L2, bandwidth, dense tensor rates, TMA, wgmma, tcgen05, FP8, ridge points. Or ask which GPUs have a given property. Every number links to its NVIDIA or AMD source.">
-<meta name="robots" content="noindex">
+<meta name="author" content="Nicholas Namusanga">
+<link rel="canonical" href="https://namusanga.com/gpus/">
+<link rel="author" href="https://namusanga.com/">
+<link rel="sitemap" type="application/xml" href="https://namusanga.com/gpus/sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="gpuprops by Nicholas Namusanga">
+<meta property="og:url" content="https://namusanga.com/gpus/">
 <meta property="og:title" content="gpuprops: any property of any GPU, in seconds">
-<meta property="og:description" content="Sourced GPU property sheet. Look up one GPU, filter to the GPUs that have a property, compare up to 4 side by side.">
+<meta property="og:description" content="Sourced GPU property sheet for 16 NVIDIA and AMD GPUs. Look up one GPU, filter to the GPUs that have a property, compare up to 4 side by side.">
+<meta property="og:image" content="https://namusanga.com/gpus/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="gpuprops: any property of any GPU, or which GPUs have it, in seconds. By Nicholas Namusanga.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@hey_namusanga">
+<meta name="twitter:creator" content="@hey_namusanga">
+<meta name="twitter:title" content="gpuprops: any property of any GPU, in seconds">
+<meta name="twitter:description" content="Sourced GPU property sheet for 16 NVIDIA and AMD GPUs. Look up one GPU, filter to the GPUs that have a property, compare up to 4 side by side.">
+<meta name="twitter:image" content="https://namusanga.com/gpus/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111'/%3E%3Ctext x='16' y='22' font-size='16' text-anchor='middle' fill='%23EBE5DC' font-family='monospace'%3Egp%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Open+Sans:wght@400;500;600&family=Poppins:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
-<style>:root{--bg:#EBE5DC;--ink:#111;--muted:#6b6660;--line:#d6cfc3;--card:#f6f2ea;--amber:#9a5b00;--amber-bg:#fff3d6;--green:#1d6b3a;--red:#8a2a2a;--accent:#111}
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://namusanga.com/gpus/#website","url":"https://namusanga.com/gpus/","name":"gpuprops","alternateName":"GPU props","description":"Look up any property of any GPU, or which GPUs have a given property, in seconds. Sourced NVIDIA and AMD GPU property sheet.","inLanguage":"en","author":{"@id":"https://namusanga.com/#person"},"publisher":{"@id":"https://namusanga.com/#person"},"isPartOf":{"@type":"WebSite","url":"https://namusanga.com/","name":"Nicholas Namusanga"}},{"@type":"Dataset","@id":"https://namusanga.com/gpus/#dataset","name":"gpuprops: GPU properties with sources","description":"16 NVIDIA and AMD GPUs x 37 properties (SM count, compute capability, shared memory, L2, memory bandwidth, dense tensor rates, TDP, NVLink, PTX features: cp.async, mbarrier, TMA, wgmma, tcgen05, derived ridge points), each cell cited to an NVIDIA or AMD document.","url":"https://namusanga.com/gpus/","sameAs":"https://namusanga.com/gpus/","isAccessibleForFree":true,"dateModified":"2026-11-30","keywords":["GPU","CUDA","NVIDIA","AMD","compute capability","shared memory","tensor cores","TMA","wgmma","tcgen05","roofline","V100 SXM2","T4","A100 SXM 80GB","A10","L4","L40S","RTX 4090","RTX 2070 Super Max-Q","RTX 3070","H100 SXM","H100 PCIe","H200 SXM","B200 SXM (HGX B200)","GB200 (per GPU)","RTX PRO 6000 Blackwell (WS)","AMD MI300X"],"creator":{"@id":"https://namusanga.com/#person"},"distribution":[{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://namusanga.com/gpus/gpus.csv"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://namusanga.com/gpus/gpus.json"}],"includedInDataCatalog":{"@type":"DataCatalog","name":"gpuprops","url":"https://namusanga.com/gpus/"}},{"@type":"Person","@id":"https://namusanga.com/#person","name":"Nicholas Namusanga","url":"https://namusanga.com/","jobTitle":"GPU kernel engineer","sameAs":["https://www.linkedin.com/in/nichwithn/","https://github.com/nnamu-cl","https://x.com/hey_namusanga"]}]}</script>
+<style>:root{--bg:#EBE5DC;--ink:#111;--muted:#5f5a54;--line:#d6cfc3;--card:#f6f2ea;--amber:#8a5200;--amber-bg:#fff3d6;--green:#1d6b3a;--red:#8a2a2a;--accent:#111}
+/* --muted on --bg is 5.2:1, --amber on --bg 5.2:1 (WCAG AA for small text); keep both >= 4.5:1. */
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Open Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-60px;background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:6px;z-index:10;text-decoration:none}
+.skip:focus{top:8px}
 h1,h2,h3{font-family:Lora,Georgia,serif;font-weight:600;line-height:1.2;margin:.2em 0 .4em}
 h1{font-size:1.6rem}h2{font-size:1.2rem;margin-top:1.4em}
 code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
 .muted{color:var(--muted)}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.brandrow{display:flex;align-items:baseline;gap:10px;min-width:0}
 .brand{display:flex;align-items:center;gap:8px;text-decoration:none;font-family:Lora,Georgia,serif;font-weight:600;font-size:1.1rem}
+.by{color:var(--muted);font-size:.8rem;white-space:nowrap;display:none}
 .mark{background:var(--ink);color:var(--bg);border-radius:6px;padding:2px 6px;font-family:ui-monospace,Menlo,monospace;font-size:.85rem}
 .views a{text-decoration:none;padding:6px 8px;border-radius:6px;font-size:.92rem}
 .views a.on{background:var(--ink);color:var(--bg)}
@@ -30,7 +55,8 @@ code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font
 main{padding:14px 14px 90px;max-width:1500px;margin:0 auto}
 .lede{color:var(--muted);margin:0 0 12px;max-width:62ch}
 .controls{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
-#q{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:1rem}
+#q{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:1rem;color:var(--ink)}
+#q::placeholder{color:var(--muted);opacity:1}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font-family:Poppins,"Open Sans",sans-serif;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:3px 10px;font-size:.85rem;cursor:pointer}
 .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -57,8 +83,8 @@ details.cols[open] div{position:absolute;z-index:4;background:var(--card);border
 .flags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 .flag{font-size:.72rem;padding:1px 6px;border-radius:4px;border:1px solid var(--line);font-family:ui-monospace,Menlo,monospace}
 .flag.y{background:#dff0e4;border-color:#b9dcc4;color:var(--green)}
-.flag.n{color:var(--muted);text-decoration:line-through;opacity:.7}
-.flag.x{color:var(--muted);opacity:.6}
+.flag.n{color:var(--muted);text-decoration:line-through}
+.flag.x{color:var(--muted);border-style:dashed}
 /* table (wide) */
 .table-wrap{display:none;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card);max-height:78vh}
 table{border-collapse:separate;border-spacing:0;font-size:.85rem;min-width:100%}
@@ -73,8 +99,8 @@ th.num{text-align:right}
 tr:hover td{background:#f0ebe2}
 /* cells */
 .derived{color:var(--amber);font-style:italic;border-bottom:1px dotted var(--amber);cursor:help}
-.np{color:var(--muted);opacity:.75}
-.na{color:var(--muted);opacity:.5}
+.np{color:var(--muted)}
+.na{color:var(--muted);font-style:italic}
 sup.src{font-size:.68em;margin-left:2px}
 sup.src a{color:var(--muted);text-decoration:none}
 sup.src a:hover{text-decoration:underline;color:var(--ink)}
@@ -101,7 +127,11 @@ sup.src a:hover{text-decoration:underline;color:var(--ink)}
 .cmp-bar .btn{border-color:#555}
 #cmp-items{display:flex;gap:6px;flex-wrap:wrap;flex:1}
 #cmp-items span{background:#333;border-radius:12px;padding:2px 10px;font-size:.85rem}
-#cmp-items span b{cursor:pointer;margin-left:6px}
+#cmp-items span button{cursor:pointer;margin-left:6px;background:none;border:0;color:inherit;font:inherit;padding:0 2px}
+/* static (no-JS) copy of the sheet; app.js hides it once the live table renders */
+.static{margin-top:18px}
+.static-wrap{display:block;max-height:none}
+.static-wrap th,.static-wrap td{cursor:default}
 .foot{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;padding:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;margin-bottom:60px}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
 .hint{font-size:.85rem;color:var(--muted)}
@@ -112,38 +142,49 @@ sup.src a:hover{text-decoration:underline;color:var(--ink)}
   .controls{flex-direction:row;flex-wrap:wrap;align-items:center}
   #q{width:340px}
 }
+@media (min-width:600px){.by{display:inline}}
 @media (max-width:480px){.card dl{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
+<a class="skip" href="#app" id="skip">Skip to content</a>
 <header class="top">
-  <a class="brand" href="#"><span class="mark">gp</span><span class="word">gpuprops</span></a>
-  <nav class="views">
+  <div class="brandrow">
+    <a class="brand" href="./"><span class="mark" aria-hidden="true">gp</span><span class="word">gpuprops</span></a>
+    <a class="by" href="https://namusanga.com/" rel="author">by Nicholas Namusanga</a>
+  </div>
+  <nav class="views" aria-label="Views">
     <a href="#" data-view="table">Table</a>
     <a href="#compare" data-view="compare">Compare <span id="cmp-count" class="pill" hidden>0</span></a>
     <a href="#about" data-view="about">About</a>
   </nav>
 </header>
 
-<main id="app">
+<main id="app" tabindex="-1">
   <section id="view-table" class="view">
     <h1>Any property of any GPU, or which GPUs have it, in seconds.</h1>
     <p class="lede">16 GPUs, 37 properties each: SM count, sm_XX and 'a' targets, shared memory, L2, bandwidth, dense tensor rates, TMA / wgmma / tcgen05, derived ridge points. Type a GPU to look one up, tap a chip to list the GPUs that have a property. Every number links to the NVIDIA or AMD document it came from.</p>
     <div class="controls">
       <input id="q" type="search" placeholder="Look up: h100, sm_90, hopper, tma, gddr..." autocomplete="off" aria-label="Search GPUs and properties">
-      <div class="chips" id="arch-chips" aria-label="Filter by architecture"></div>
-      <div class="chips has" aria-label="Which GPUs have"><span class="chip-label">which GPUs have</span><span id="feat-chips"></span><span id="prop-chips"></span></div>
+      <div class="chips" id="arch-chips" role="group" aria-label="Filter by architecture"></div>
+      <div class="chips has" role="group" aria-label="Which GPUs have"><span class="chip-label" aria-hidden="true">which GPUs have</span><span id="feat-chips"></span><span id="prop-chips"></span></div>
       <div class="row">
         <label>Sort <select id="sort"></select></label>
         <button id="sort-dir" class="btn" title="Toggle sort direction">desc</button>
         <details class="cols"><summary>Columns</summary><div id="group-toggles"></div></details>
-        <span id="count" class="muted"></span>
+        <span id="count" class="muted" aria-live="polite"></span>
         <a id="has-link" class="muted" href="#" hidden>copy this query</a>
       </div>
     </div>
     <div id="cards" class="cards"></div>
-    <div class="table-wrap"><table id="table"><thead></thead><tbody></tbody></table></div>
+    <div class="table-wrap"><table id="table"><caption class="sr-only">GPU properties</caption><thead></thead><tbody></tbody></table></div>
     <p class="legend"><span class="derived">amber italic</span> = derived (hover or tap for how). <span class="np">n/p</span> = not published in any fetched NVIDIA/AMD document; left blank on purpose. <span class="na">n/a</span> = feature or unit absent. <sup class="src">S3</sup> = source; tap to open.</p>
+    <!-- Static copy of the sheet for readers and crawlers without JavaScript. app.js hides it once the live table renders. -->
+    <section id="static" class="static">
+      <h2>All 16 GPUs at a glance</h2>
+      <p>This is the plain HTML copy of the sheet. With JavaScript on, the table above searches, filters, sorts and compares the same data. Download: <a href="gpus.csv">gpus.csv</a>, <a href="gpus.json">gpus.json</a>, <a href="SOURCES.md">SOURCES.md</a>.</p>
+      <div class="table-wrap static-wrap"><table><caption>16 GPUs, 14 of 37 properties; rates are dense TFLOP/s, memory in GB/s, shared memory and L2 in KB and MB</caption><thead><tr><th scope="col">GPU</th><th scope="col">Architecture (die)</th><th scope="col">Compute capability</th><th scope="col">SMs</th><th scope="col">Shared mem / SM (KB)</th><th scope="col">L2 (MB)</th><th scope="col">Memory</th><th scope="col">Bandwidth (GB/s)</th><th scope="col">FP16/BF16 dense</th><th scope="col">FP8 dense</th><th scope="col">TDP (W)</th><th scope="col">TMA</th><th scope="col">wgmma</th><th scope="col">tcgen05 / TMEM</th><th scope="col">BF16 ridge point (FLOP/byte)</th></tr></thead><tbody><tr><th scope="row"><a href="#gpu/v100-sxm2">V100 SXM2</a></th><td>Volta (GV100)</td><td>7.0 / sm_70</td><td>80</td><td>96</td><td>6</td><td>HBM2 16/32 GB</td><td>900</td><td>125</td><td>n/a</td><td>300</td><td>no</td><td>no</td><td>no</td><td>139</td></tr><tr><th scope="row"><a href="#gpu/t4">T4</a></th><td>Turing (TU104)</td><td>7.5 / sm_75</td><td>40</td><td>64</td><td>4</td><td>GDDR6 16 GB</td><td>300</td><td>65</td><td>n/a</td><td>70</td><td>no</td><td>no</td><td>no</td><td>217</td></tr><tr><th scope="row"><a href="#gpu/a100-sxm-80gb">A100 SXM 80GB</a></th><td>Ampere (GA100)</td><td>8.0 / sm_80</td><td>108</td><td>164</td><td>40</td><td>HBM2e 80 GB</td><td>2039</td><td>312</td><td>n/a</td><td>400</td><td>no</td><td>no</td><td>no</td><td>153</td></tr><tr><th scope="row"><a href="#gpu/a10">A10</a></th><td>Ampere (GA102)</td><td>8.6 / sm_86</td><td>72</td><td>100</td><td>n/p</td><td>GDDR6 24 GB</td><td>600</td><td>125</td><td>n/a</td><td>150</td><td>no</td><td>no</td><td>no</td><td>208</td></tr><tr><th scope="row"><a href="#gpu/l4">L4</a></th><td>Ada (AD104)</td><td>8.9 / sm_89</td><td>58</td><td>100</td><td>n/p</td><td>GDDR6 24 GB</td><td>300</td><td>121</td><td>242.5</td><td>72</td><td>no</td><td>no</td><td>no</td><td>403</td></tr><tr><th scope="row"><a href="#gpu/l40s">L40S</a></th><td>Ada (AD102)</td><td>8.9 / sm_89</td><td>142</td><td>100</td><td>96</td><td>GDDR6 48 GB ECC</td><td>864</td><td>362</td><td>733</td><td>350</td><td>no</td><td>no</td><td>no</td><td>419</td></tr><tr><th scope="row"><a href="#gpu/rtx-4090">RTX 4090</a></th><td>Ada (AD102)</td><td>8.9 / sm_89</td><td>128</td><td>100</td><td>72</td><td>GDDR6X 24 GB</td><td>1008</td><td>165.2</td><td>330.3</td><td>450</td><td>no</td><td>no</td><td>no</td><td>164</td></tr><tr><th scope="row"><a href="#gpu/rtx-2070-super-max-q">RTX 2070 Super Max-Q</a></th><td>Turing (TU104)</td><td>7.5 / sm_75</td><td>40</td><td>64</td><td>4</td><td>GDDR6 8 GB</td><td>448</td><td>n/p</td><td>n/a</td><td>n/p</td><td>no</td><td>no</td><td>no</td><td>n/p</td></tr><tr><th scope="row"><a href="#gpu/rtx-3070">RTX 3070</a></th><td>Ampere (GA104)</td><td>8.6 / sm_86</td><td>46</td><td>100</td><td>4</td><td>GDDR6 8 GB</td><td>448</td><td>40.6</td><td>n/a</td><td>220</td><td>no</td><td>no</td><td>no</td><td>91</td></tr><tr><th scope="row"><a href="#gpu/h100-sxm">H100 SXM</a></th><td>Hopper (GH100)</td><td>9.0 / sm_90</td><td>132</td><td>228</td><td>50</td><td>HBM3 80 GB</td><td>3350</td><td>989.5</td><td>1979</td><td>700</td><td>yes</td><td>yes (sm_90a only)</td><td>no</td><td>295</td></tr><tr><th scope="row"><a href="#gpu/h100-pcie">H100 PCIe</a></th><td>Hopper (GH100)</td><td>9.0 / sm_90</td><td>114</td><td>228</td><td>50</td><td>HBM2e 80 GB</td><td>2000</td><td>756.5</td><td>1513</td><td>350</td><td>yes</td><td>yes (sm_90a)</td><td>no</td><td>378</td></tr><tr><th scope="row"><a href="#gpu/h200-sxm">H200 SXM</a></th><td>Hopper (GH100)</td><td>9.0 / sm_90</td><td>132</td><td>228</td><td>50</td><td>HBM3e 141 GB</td><td>4800</td><td>989.5</td><td>1979</td><td>700</td><td>yes</td><td>yes (sm_90a)</td><td>no</td><td>206</td></tr><tr><th scope="row"><a href="#gpu/b200-sxm-hgx-b200">B200 SXM (HGX B200)</a></th><td>Blackwell (2 dies)</td><td>10.0 / sm_100</td><td>148</td><td>228</td><td>126</td><td>HBM3e 180 GB</td><td>7700</td><td>2250</td><td>4500</td><td>1000</td><td>yes (+gather4, cta_group)</td><td>no (wgmma requires sm_90a)</td><td>yes (sm_100a/101a/103a)</td><td>292</td></tr><tr><th scope="row"><a href="#gpu/gb200-per-gpu">GB200 (per GPU)</a></th><td>Blackwell (2 dies)</td><td>10.0 / sm_100</td><td>n/p</td><td>228</td><td>126</td><td>HBM3e 186 GB</td><td>8000</td><td>2500</td><td>5000</td><td>1200</td><td>yes</td><td>no</td><td>yes (sm_100a)</td><td>312</td></tr><tr><th scope="row"><a href="#gpu/rtx-pro-6000-blackwell-ws">RTX PRO 6000 Blackwell (WS)</a></th><td>Blackwell (GB202)</td><td>12.0 / sm_120</td><td>188</td><td>100</td><td>128</td><td>GDDR7 96 GB ECC</td><td>1792</td><td>503.8</td><td>1007.6</td><td>600</td><td>yes</td><td>no (sm_90a only)</td><td>no (sm_100a/101a/103a only)</td><td>281</td></tr><tr><th scope="row"><a href="#gpu/amd-mi300x">AMD MI300X</a></th><td>CDNA3 (8 XCD)</td><td>gfx942 (ROCm)</td><td>304</td><td>64</td><td>32</td><td>HBM3 192 GB</td><td>5300</td><td>1307.4</td><td>2614.9</td><td>750</td><td>n/a</td><td>n/a</td><td>n/a</td><td>247</td></tr></tbody></table></div>
+    </section>
   </section>
 
   <section id="view-gpu" class="view" hidden></section>
@@ -169,6 +210,8 @@ sup.src a:hover{text-decoration:underline;color:var(--ink)}
     <p>Single source of truth is one CSV plus a provenance file, regenerated by one script. Download: <a href="gpus.csv">gpus.csv</a>, <a href="gpus.json">gpus.json</a>, <a href="SOURCES.md">SOURCES.md</a>.</p>
     <h2>Sources</h2>
     <ol id="source-list"></ol>
+    <h2>Author</h2>
+    <p>gpuprops is built and maintained by <a href="https://namusanga.com/" rel="author">Nicholas Namusanga</a>, GPU kernel engineer. Corrections with a source are welcome through the <a href="https://namusanga.com/contact/">contact page</a>.</p>
   </section>
 </main>
 
@@ -179,7 +222,7 @@ sup.src a:hover{text-decoration:underline;color:var(--ink)}
 </div>
 
 <footer class="foot">
-  <span>gpuprops v1, data 2026-11-30. by <a href="https://namusanga.com">Nicholas Namusanga</a>.</span>
+  <span>gpuprops v1, data 2026-11-30. by <a href="https://namusanga.com/" rel="author">Nicholas Namusanga</a>.</span>
   <span>Spot an error? <a href="https://namusanga.com/contact/">Tell me</a> with the source.</span>
 </footer>
 
@@ -294,9 +337,9 @@ sup.src a:hover{text-decoration:underline;color:var(--ink)}
     var link = document.getElementById('has-link');
     link.hidden = !q.length; link.href = '#has/' + q.join(',');
     link.dataset.copy = location.origin + location.pathname + '#has/' + q.join(',');
-    var th = '<tr><th>GPU</th>' + cols.map(function (c) {
-      return '<th class="' + (c.kind === 'num' ? 'num' : '') + (state.sort === c.key ? ' on' : '') + '" data-sort="' + c.key + '" title="' + esc(D.column_headers[c.key]) + '">' + esc(c.label) + (state.sort === c.key ? (state.dir < 0 ? ' \u25BE' : ' \u25B4') : '') + '</th>';
-    }).join('') + '<th></th></tr>';
+    var th = '<tr><th scope="col">GPU</th>' + cols.map(function (c) {
+      return '<th scope="col" class="' + (c.kind === 'num' ? 'num' : '') + (state.sort === c.key ? ' on' : '') + '" data-sort="' + c.key + '" title="' + esc(D.column_headers[c.key]) + '"' + (state.sort === c.key ? ' aria-sort="' + (state.dir < 0 ? 'descending' : 'ascending') + '"' : '') + '>' + esc(c.label) + (state.sort === c.key ? (state.dir < 0 ? ' \u25BE' : ' \u25B4') : '') + '</th>';
+    }).join('') + '<th scope="col"><span class="sr-only">Compare</span></th></tr>';
     document.querySelector('#table thead').innerHTML = th;
     document.querySelector('#table tbody').innerHTML = list.map(function (g) {
       return '<tr><td><a href="#gpu/' + g.slug + '">' + esc(g.name) + '</a></td>' + cols.map(function (c) {
@@ -345,7 +388,7 @@ sup.src a:hover{text-decoration:underline;color:var(--ink)}
   function kvRows(g, keys) {
     return keys.map(function (k) {
       var c = colByKey[k];
-      return '<tr><th title="' + esc(D.column_headers[k]) + '">' + esc(c.label) + '</th><td>' + cellHTML(g.cells[k], c) + (g.cells[k].d ? '<div class="hint">derived: ' + esc(g.cells[k].d) + '</div>' : '') + (g.cells[k].n ? '<div class="hint">' + esc(g.cells[k].n) + '</div>' : '') + '</td></tr>';
+      return '<tr><th scope="row" title="' + esc(D.column_headers[k]) + '">' + esc(c.label) + '</th><td>' + cellHTML(g.cells[k], c) + (g.cells[k].d ? '<div class="hint">derived: ' + esc(g.cells[k].d) + '</div>' : '') + (g.cells[k].n ? '<div class="hint">' + esc(g.cells[k].n) + '</div>' : '') + '</td></tr>';
     }).join('');
   }
   function usedSources(gs) {
@@ -371,7 +414,7 @@ sup.src a:hover{text-decoration:underline;color:var(--ink)}
     D.groups.forEach(function (grp) {
       var keys = COLS.filter(function (c) { return c.group === grp.key; }).map(function (c) { return c.key; });
       if (!keys.length) return;
-      html += '<tr class="grp"><th colspan="2">' + esc(grp.label) + '</th></tr>' + kvRows(g, keys);
+      html += '<tr class="grp"><th scope="colgroup" colspan="2">' + esc(grp.label) + '</th></tr>' + kvRows(g, keys);
     });
     html += '</table><h2>Sources used on this page</h2>' + sourceList(usedSources([g]));
     el.innerHTML = html;
@@ -391,17 +434,17 @@ sup.src a:hover{text-decoration:underline;color:var(--ink)}
     var html = '<p class="hint"><a href="#">All GPUs</a></p><h1>' + gs.map(function (g) { return esc(g.name); }).join(' <span class="muted">vs</span> ') + '</h1>' +
       '<div class="actions"><button class="btn small" data-copy="' + location.origin + location.pathname + '#compare/' + gs.map(function (g) { return g.slug; }).join(',') + '">copy link</button><button class="btn small" id="cmp-clear2">clear</button></div>' +
       '<p class="hint">Green = best of the selected GPUs for that row (higher is better except TDP and ridge point).</p>' +
-      '<div class="cmp-wrap"><table class="kv cmp"><thead><tr><th></th>' + gs.map(function (g) { return '<th><a href="#gpu/' + g.slug + '">' + esc(g.name) + '</a></th>'; }).join('') + '</tr></thead><tbody>';
+      '<div class="cmp-wrap"><table class="kv cmp"><thead><tr><th scope="col"><span class="sr-only">Property</span></th>' + gs.map(function (g) { return '<th scope="col"><a href="#gpu/' + g.slug + '">' + esc(g.name) + '</a></th>'; }).join('') + '</tr></thead><tbody>';
     D.groups.forEach(function (grp) {
       var cols = COLS.filter(function (c) { return c.group === grp.key; });
       if (!cols.length) return;
-      html += '<tr class="grp"><th colspan="' + (gs.length + 1) + '">' + esc(grp.label) + '</th></tr>';
+      html += '<tr class="grp"><th scope="colgroup" colspan="' + (gs.length + 1) + '">' + esc(grp.label) + '</th></tr>';
       cols.forEach(function (c) {
         var best = null, dir = HIGHER_BETTER[c.key];
         if (dir) {
           gs.forEach(function (g) { var n = num(g.cells[c.key].v); if (n !== null && (best === null || n * dir > best * dir)) best = n; });
         }
-        html += '<tr><th title="' + esc(D.column_headers[c.key]) + '">' + esc(c.label) + '</th>' + gs.map(function (g) {
+        html += '<tr><th scope="row" title="' + esc(D.column_headers[c.key]) + '">' + esc(c.label) + '</th>' + gs.map(function (g) {
           var n = num(g.cells[c.key].v), isBest = dir && best !== null && n === best && gs.length > 1;
           return '<td class="' + (isBest ? 'best' : '') + '">' + cellHTML(g.cells[c.key], c) + '</td>';
         }).join('') + '</tr>';
@@ -416,7 +459,7 @@ sup.src a:hover{text-decoration:underline;color:var(--ink)}
     pill.hidden = !state.cmp.length; pill.textContent = state.cmp.length;
     bar.hidden = !state.cmp.length || currentView() === 'compare';
     document.getElementById('cmp-items').innerHTML = state.cmp.map(function (s) {
-      return '<span>' + esc(bySlug[s] ? bySlug[s].name : s) + '<b data-rm="' + s + '" title="remove">\u00D7</b></span>';
+      return '<span>' + esc(bySlug[s] ? bySlug[s].name : s) + '<button type="button" data-rm="' + s + '" aria-label="Remove ' + esc(bySlug[s] ? bySlug[s].name : s) + ' from compare">\u00D7</button></span>';
     }).join('');
     document.getElementById('cmp-go').textContent = state.cmp.length < 2 ? 'Pick ' + (2 - state.cmp.length) + ' more' : 'Compare ' + state.cmp.length;
   }
@@ -476,6 +519,11 @@ sup.src a:hover{text-decoration:underline;color:var(--ink)}
   document.getElementById('group-toggles').addEventListener('change', function (e) {
     if (e.target.dataset.group) { state.groups[e.target.dataset.group] = e.target.checked; save(); renderTable(); }
   });
+  document.getElementById('skip').addEventListener('click', function (e) {
+    e.preventDefault(); document.getElementById('app').focus();
+  });
+  // The static copy of the sheet is for readers and crawlers without JS; the live table replaces it.
+  document.getElementById('static').hidden = true;
   window.addEventListener('hashchange', route);
   route();
 })();

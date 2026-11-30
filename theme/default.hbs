@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="{{@site.locale}}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{meta_title}}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Poppins:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap">
+    <link rel="stylesheet" href="{{asset "css/screen.css"}}">
+    {{#is "post, page"}}
+    <link rel="stylesheet" href="{{asset "vendor/katex/katex.min.css"}}">
+    {{/is}}
+    {{ghost_head}}
+</head>
+<body class="{{body_class}} bg-themecolor font-opensans text-black overflow-x-hidden">
+
+    {{> header}}
+
+    <div class="container mx-auto px-8 lg:px-10 xl:px-14 mt-14 lg:mt-20">
+        {{{body}}}
+        {{> footer}}
+    </div>
+
+    {{!-- Naru hover cursor: shows a caption or image next to the pointer on hover targets --}}
+    <div class="cursors"><div class="cursor-inner"></div></div>
+
+    <script src="{{asset "js/site.js"}}"></script>
+    {{#is "post, page"}}
+    <script defer src="{{asset "vendor/katex/katex.min.js"}}"></script>
+    <script defer src="{{asset "vendor/katex/auto-render.min.js"}}"></script>
+    <script defer src="{{asset "js/prism.js"}}"></script>
+    <script defer src="{{asset "js/article.js"}}"></script>
+    {{/is}}
+    {{ghost_foot}}
+</body>
+</html>

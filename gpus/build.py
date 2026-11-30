@@ -162,6 +162,67 @@ def build_data():
     }
 
 
+SITE = "https://namusanga.com"
+PAGE = SITE + "/gpus/"
+# Columns in the static (no-JS) table: the name plus the numbers people search for.
+STATIC_COLS = ["arch", "cc", "sms", "smem_sm", "l2", "mem", "bw", "bf16", "fp8", "tdp",
+               "tma", "wgmma", "tcgen05", "ridge"]
+
+
+def esc(s):
+    return (str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            .replace('"', "&quot;"))
+
+
+def static_table(data):
+    """Plain HTML table of every GPU for crawlers and readers without JavaScript."""
+    cols = {c["key"]: c for c in data["columns"]}
+    head = "".join(f'<th scope="col">{esc(cols[k]["label"])}</th>' for k in STATIC_COLS)
+    rows = []
+    for g in data["gpus"]:
+        cells = "".join(f'<td>{esc(g["cells"][k]["v"])}</td>' for k in STATIC_COLS)
+        rows.append(f'<tr><th scope="row"><a href="#gpu/{g["slug"]}">{esc(g["name"])}</a></th>{cells}</tr>')
+    return (f'<table><caption>{len(data["gpus"])} GPUs, {len(STATIC_COLS)} of 37 properties; '
+            f'rates are dense TFLOP/s, memory in GB/s, shared memory and L2 in KB and MB</caption>'
+            f'<thead><tr><th scope="col">GPU</th>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table>')
+
+
+def json_ld(data):
+    names = [g["name"] for g in data["gpus"]]
+    person = {"@type": "Person", "@id": SITE + "/#person", "name": "Nicholas Namusanga",
+              "url": SITE + "/", "jobTitle": "GPU kernel engineer",
+              "sameAs": ["https://www.linkedin.com/in/nichwithn/", "https://github.com/nnamu-cl",
+                         "https://x.com/hey_namusanga"]}
+    return {
+        "@context": "https://schema.org",
+        "@graph": [
+            {"@type": "WebSite", "@id": PAGE + "#website", "url": PAGE, "name": "gpuprops",
+             "alternateName": "GPU props",
+             "description": "Look up any property of any GPU, or which GPUs have a given property, "
+                            "in seconds. Sourced NVIDIA and AMD GPU property sheet.",
+             "inLanguage": "en", "author": {"@id": SITE + "/#person"},
+             "publisher": {"@id": SITE + "/#person"},
+             "isPartOf": {"@type": "WebSite", "url": SITE + "/", "name": "Nicholas Namusanga"}},
+            {"@type": "Dataset", "@id": PAGE + "#dataset",
+             "name": "gpuprops: GPU properties with sources",
+             "description": f"{len(names)} NVIDIA and AMD GPUs x 37 properties (SM count, compute "
+                            "capability, shared memory, L2, memory bandwidth, dense tensor rates, "
+                            "TDP, NVLink, PTX features: cp.async, mbarrier, TMA, wgmma, tcgen05, "
+                            "derived ridge points), each cell cited to an NVIDIA or AMD document.",
+             "url": PAGE, "sameAs": PAGE, "isAccessibleForFree": True,
+             "dateModified": data["generated"],
+             "keywords": ["GPU", "CUDA", "NVIDIA", "AMD", "compute capability", "shared memory",
+                          "tensor cores", "TMA", "wgmma", "tcgen05", "roofline"] + names,
+             "creator": {"@id": SITE + "/#person"},
+             "distribution": [
+                 {"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": PAGE + "gpus.csv"},
+                 {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": PAGE + "gpus.json"}],
+             "includedInDataCatalog": {"@type": "DataCatalog", "name": "gpuprops", "url": PAGE}},
+            person,
+        ],
+    }
+
+
 def main():
     data = build_data()
     os.makedirs(DIST, exist_ok=True)
@@ -171,8 +232,11 @@ def main():
     tpl = open(os.path.join(SRC, "template.html"), encoding="utf-8").read()
     css = open(os.path.join(SRC, "app.css"), encoding="utf-8").read()
     js = open(os.path.join(SRC, "app.js"), encoding="utf-8").read()
+    ld = json.dumps(json_ld(data), ensure_ascii=False, separators=(",", ":"))
     html = (tpl.replace("/*CSS*/", css)
                .replace("/*JS*/", js)
+               .replace("/*JSONLD*/", ld.replace("</", "<\\/"))
+               .replace("/*FALLBACK*/", static_table(data))
                .replace("/*DATA*/", json_text.replace("</", "<\\/"))
                .replace("{{GENERATED}}", data["generated"])
                .replace("{{COUNT}}", str(len(data["gpus"]))))
@@ -180,6 +244,21 @@ def main():
         f.write(html)
     for fn in ("gpus.csv", "SOURCES.md"):
         shutil.copy(os.path.join(DATA, fn), os.path.join(DIST, fn))
+    shutil.copy(os.path.join(SRC, "og.png"), os.path.join(DIST, "og.png"))  # from og.py
+    # Crawlability: one real URL (hash routes are views of it). Ghost's sitemap cannot list it,
+    # so this sitemap is submitted in Search Console; robots.txt here is informational (the
+    # site's /robots.txt is Ghost's and stays untouched).
+    with open(os.path.join(DIST, "sitemap.xml"), "w", encoding="utf-8") as f:
+        f.write('<?xml version="1.0" encoding="UTF-8"?>\n'
+                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+                'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
+                f'  <url><loc>{PAGE}</loc><lastmod>{data["generated"]}</lastmod>'
+                f'<changefreq>monthly</changefreq><priority>0.8</priority>'
+                f'<image:image><image:loc>{PAGE}og.png</image:loc>'
+                f'<image:title>gpuprops: any property of any GPU, in seconds</image:title></image:image></url>\n'
+                '</urlset>\n')
+    with open(os.path.join(DIST, "robots.txt"), "w", encoding="utf-8") as f:
+        f.write(f"User-agent: *\nAllow: /\nSitemap: {PAGE}sitemap.xml\n")
     n_cells = sum(len(g["cells"]) for g in data["gpus"])
     n_sourced = sum(1 for g in data["gpus"] for c in g["cells"].values() if c.get("s"))
     n_derived = sum(1 for g in data["gpus"] for c in g["cells"].values() if c.get("d"))

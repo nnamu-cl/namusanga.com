@@ -1,0 +1,27 @@
+<nav class="z-20 fixed top-0 left-0 w-full h-20 bg-themecolor/50 backdrop-blur">
+    <div class="relative container mx-auto w-full h-20 flex items-center justify-between px-8 lg:px-10 xl:px-14">
+        <div class="uppercase font-medium tracking-wider font-poppins"><a href="{{@site.url}}/">{{@site.title}}</a></div>
+        <div class="header-nav hidden lg:inline-block" id="headerNav">
+            <ul class="font-lora font-medium text-center z-10 absolute w-full py-4 space-y-2 top-20 bg-themecolor/95 left-0 lg:static lg:bg-transparent lg:py-0 lg:space-y-0 lg:align-middle lg:space-x-5 lg:text-[17px]">
+                {{#foreach @site.navigation}}
+                <li class="list-none block w-full lg:inline-block lg:w-auto">
+                    {{!-- ./url reads the item's url property; the {{url}} helper on a @site.navigation item resolves to the site root on Ghost 6. --}}
+                    <a class="nav-link {{#if current}}is-current{{/if}}" href="{{./url}}">{{label}}</a>
+                </li>
+                {{/foreach}}
+                {{!-- gpuprops: static app served by Caddy at /gpus/, outside Ghost, so it is not in the Navigation setting. --}}
+                <li class="list-none block w-full lg:inline-block lg:w-auto">
+                    <a class="nav-link" href="{{@site.url}}/gpus/" title="gpuprops: any property of any GPU, in seconds">GPUs</a>
+                </li>
+            </ul>
+        </div>
+        <ul class="hidden sm:block space-x-4">
+            {{#if @custom.linkedin_url}}<li class="list-none inline-block"><a href="{{@custom.linkedin_url}}" aria-label="LinkedIn" rel="noopener">{{> icon name="linkedin"}}</a></li>{{/if}}
+            {{#if @custom.github_url}}<li class="list-none inline-block"><a href="{{@custom.github_url}}" aria-label="GitHub" rel="noopener">{{> icon name="github"}}</a></li>{{/if}}
+            {{#if @site.twitter}}<li class="list-none inline-block"><a href="{{twitter_url}}" aria-label="X" rel="noopener">{{> icon name="x"}}</a></li>{{/if}}
+        </ul>
+        <button class="mobile-nav-toggle inline-block absolute top-1/2 right-8 -translate-y-1/2 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 lg:hidden w-[26px] h-[10px] before:content-[''] before:absolute before:-inset-3" id="navToggle" aria-label="Menu" aria-expanded="false">
+            <span class="toggle-lines"></span>
+        </button>
+    </div>
+</nav>

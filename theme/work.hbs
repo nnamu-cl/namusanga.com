@@ -1,0 +1,10 @@
+{{!< default}}
+{{!-- /work/ route (routes.yaml): posts tagged "Projects" --}}
+<div class="pt-16 pb-10 text-center">
+    <h1 class="font-medium text-5xl lg:text-6xl xl:text-7xl font-lora">Selected work</h1>
+    <p class="mt-4 text-black/60 text-lg max-w-2xl mx-auto">Every project ships with its numbers, the profiler evidence behind them and what the next step would be.</p>
+</div>
+<div class="grid lg:grid-cols-2 gap-10 lg:gap-14">
+    {{#foreach posts}}{{> project-item}}{{/foreach}}
+</div>
+{{pagination}}
