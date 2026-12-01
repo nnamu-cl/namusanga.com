@@ -1,0 +1,18 @@
+{{!-- External project card (no Ghost post yet). Same markup as project-item.hbs. Point the link at the
+      series index once the first-principles posts are published; until then it is the GitHub repo.
+      The image is the first post's cover, already in /content/images. --}}
+<div class="project-item" data-hover-caption="First principles: deep learning claims reproduced and measured">
+    <a href="https://github.com/nnamu-cl/first-principles-dl" rel="noopener">
+        <div class="overflow-hidden aspect-[4/3] bg-black/5">
+            <img srcset="{{@site.url}}/content/images/size/w960/2026/11/p1_layers_circles_w2.png 960w, {{@site.url}}/content/images/2026/11/p1_layers_circles_w2.png 1600w"
+                 sizes="(max-width: 1024px) 100vw, 50vw" src="{{@site.url}}/content/images/2026/11/p1_layers_circles_w2.png"
+                 alt="First principles: deep learning claims reproduced and measured" loading="lazy"
+                 class="w-full h-full object-cover hover:scale-105 transition duration-500 ease-custom">
+        </div>
+        <div class="flex justify-between gap-4 pt-3 lg:hidden">
+            <h4 class="text-xl font-lora font-semibold">First principles: deep learning claims reproduced and measured</h4>
+            <span class="text-black/60 shrink-0">Deep learning</span>
+        </div>
+        <p class="pt-3 text-black/60 leading-7">Five write-ups and the code behind them: what networks can represent, how they learn and why they generalize, each claim measured. Companion to MITx Deep Learning.</p>
+    </a>
+</div>

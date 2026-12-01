@@ -1,14 +1,21 @@
 {{!< default}}
 {{!-- Home, Naru layout. Hero text and stats: Ghost admin > Settings > Design > Homepage.
-      Work grid = posts tagged "Projects". Services and resume live in partials/. --}}
+      Work grid = posts tagged "Projects" plus the external First principles card. Services and
+      resume live in partials/. The identity line (hero_statement) is the h1; the greeting keeps
+      the Naru look as a styled paragraph. --}}
 
 {{!-- Hero --}}
 <section class="xl:flex py-12">
     <div class="w-full xl:w-3/4">
         <div data-hover-img="{{asset "img/portrait.jpg"}}">
-            <h1 class="font-medium text-5xl lg:text-6xl xl:text-7xl font-lora mb-3">{{@custom.hero_title}}</h1>
-            <p class="font-normal text-4xl lg:text-5xl xl:text-6xl font-lora leading-tight lg:leading-tight xl:leading-tight text-black/20 italic">{{@custom.hero_line}}</p>
+            {{#if @custom.hero_tagline}}<p class="font-poppins font-medium text-sm tracking-wider uppercase text-black/60 mb-4">{{@custom.hero_tagline}}</p>{{/if}}
+            <p class="font-medium text-5xl lg:text-6xl xl:text-7xl font-lora mb-3">{{@custom.hero_title}}</p>
+            <h1 class="font-normal text-3xl lg:text-4xl xl:text-5xl font-lora leading-tight lg:leading-tight xl:leading-tight text-black/20 italic">{{@custom.hero_statement}}</h1>
         </div>
+        {{#if @custom.hero_sub}}
+        <p class="mt-6 text-lg text-black/60 leading-8 max-w-3xl">{{#if @custom.show_abmm}}Tensor-core GEMM at 83% of cuBLAS. {{/if}}{{@custom.hero_sub}}</p>
+        {{/if}}
+        {{#if @custom.location_line}}<p class="mt-3 font-poppins text-sm tracking-wider text-black/60">{{@custom.location_line}}</p>{{/if}}
         <div class="mt-6 space-x-3">
             <a class="btn-dashed" href="{{@site.url}}/contact/">{{@custom.hero_button}}</a>
             {{#if @custom.resume_url}}<a class="btn-dashed" href="{{@custom.resume_url}}">Resume (PDF)</a>{{/if}}
@@ -33,7 +40,12 @@
 {{!-- Work --}}
 <section>
     <div class="grid lg:grid-cols-2 gap-10 lg:gap-14">
-        {{#get "posts" filter="tag:projects" limit="4" include="tags"}}
+        {{!-- Card order: project posts, then First principles (external), then psiEngine last. --}}
+        {{#get "posts" filter="tag:projects+slug:-psiengine" limit="2" include="tags"}}
+        {{#foreach posts}}{{> project-item}}{{/foreach}}
+        {{/get}}
+        {{> project-first-principles}}
+        {{#get "posts" filter="tag:projects+slug:psiengine" limit="1" include="tags"}}
         {{#foreach posts}}{{> project-item}}{{/foreach}}
         {{/get}}
     </div>

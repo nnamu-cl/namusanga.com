@@ -1,6 +1,6 @@
 <footer class="md:flex justify-between pb-7 pt-12">
     <div class="text-center md:text-left">
-        <p class="text-black/60">&copy; {{date format="YYYY"}} {{@site.title}}. GPU kernel engineering, {{@custom.location}}.</p>
+        <p class="text-black/60">&copy; {{date format="YYYY"}} {{@site.title}}{{#if @custom.hero_tagline}}, {{@custom.hero_tagline}}{{/if}}. {{@custom.location_line}}</p>
     </div>
     <div class="text-center md:text-right pt-2 md:pt-0 space-x-5">
         {{#foreach @site.secondary_navigation}}

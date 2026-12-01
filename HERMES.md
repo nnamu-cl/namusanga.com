@@ -6,6 +6,17 @@ naru-tailwind-nextjs-personal-portfolio-template-*.zip in repo root, gitignored)
 Original live demo for side-by-side comparison: https://naru.flatheme.net/
 Audience: CTOs, ML infra leads, hiring managers. Work on branch `ghost-rebuild`; `main` untouched.
 
+## ML/DL repositioning (2026-12-01): branch reposition-ml-2026-12-01, NOT deployed, awaiting Nich
+- Copy from JobHunt worktree CHANGELOG (SITE COPY), identity line = hero h1. Theme: hero (tagline,
+  statement h1, sub, location), resume.hbs (summaries, Calc 1A, MITx DL in progress, 15-skill stack),
+  First principles external card (partials/project-first-principles.hbs, GitHub until the series is
+  published), psiEngine last on home and /work/. Settings renamed hero_line -> hero_statement and
+  location -> location_line so new defaults apply on activation (tested). HOLD switches show_abmm,
+  show_horne_scientific default OFF. Admin-side text (about, experience, certifications, contact,
+  site + meta description, QMC excerpt): deploy/ghost-admin-reposition-ml-2026-12-01.md.
+- Preview without touching dev/prod: throwaway ghost:6-alpine on 127.0.0.1:2399 (sqlite,
+  security__staffDeviceVerification=false), script in the site profile scratch dir.
+
 ## Cloudflare bot policy (2026-11-30): policy, ids, before/after and verification in deploy/CLOUDFLARE-BOT-POLICY.md
 Bot Fight Mode and Browser Integrity Check are OFF; plain clients and collectors get 200 outside Africa; verified
 crawlers skip all rules. One rate-limit rule (40 page/API hits per 10 s per IP, block 10 s, HTTP 429/1015; assets

@@ -1,7 +1,7 @@
 {
   "name": "namusanga",
   "description": "Ghost theme for namusanga.com. Design ported from the Naru personal portfolio template (Envato Elements licence, project namusanga.com).",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "engines": {
     "ghost": ">=6.0.0"
   },
@@ -29,14 +29,36 @@
     },
     "card_assets": true,
     "custom": {
+      "hero_tagline": {
+        "type": "text",
+        "default": "GPU Kernel Engineer",
+        "group": "homepage"
+      },
       "hero_title": {
         "type": "text",
         "default": "Hi! I'm Nicholas Namusanga.",
         "group": "homepage"
       },
-      "hero_line": {
+      "hero_statement": {
         "type": "text",
-        "default": "I build and tune the CUDA kernels behind fast AI and HPC workloads.",
+        "default": "I build and optimize CUDA kernels and GPU pipelines for machine learning and deep learning workloads.",
+        "group": "homepage"
+      },
+      "hero_sub": {
+        "type": "text",
+        "default": "P95 frame latency from 25.1 ms to 18.3 ms. Every kernel measured against the vendor library and the hardware ceiling.",
+        "group": "homepage"
+      },
+      "show_abmm": {
+        "type": "boolean",
+        "default": false,
+        "description": "HOLD: adds the abmm GEMM sentence to the hero sub line.",
+        "group": "homepage"
+      },
+      "show_horne_scientific": {
+        "type": "boolean",
+        "default": false,
+        "description": "HOLD: shows the Horne Scientific experience entry.",
         "group": "homepage"
       },
       "hero_button": {
@@ -54,9 +76,9 @@
         "type": "text",
         "default": "hey@namusanga.com"
       },
-      "location": {
+      "location_line": {
         "type": "text",
-        "default": "United Kingdom · remote"
+        "default": "Kampala, Uganda · open to relocating · remote, UK hours"
       },
       "linkedin_url": {
         "type": "text",
