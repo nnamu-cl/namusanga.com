@@ -6,7 +6,22 @@ naru-tailwind-nextjs-personal-portfolio-template-*.zip in repo root, gitignored)
 Original live demo for side-by-side comparison: https://naru.flatheme.net/
 Audience: CTOs, ML infra leads, hiring managers. Work on branch `ghost-rebuild`; `main` untouched.
 
-## ML/DL repositioning (2026-12-01): branch reposition-ml-2026-12-01, NOT deployed, awaiting Nich
+## Next.js switch (2026-12-04 14:24 UTC): LIVE. namusanga.com = Naru Next.js static export, Ghost headless
+- Branch nextjs-naru-2026-12-04 (from reposition-ml-2026-12-01, pushed, not merged). Full detail, URL
+  checks, screenshots, rollback: deploy/NEXTJS-REBUILD-REPORT.md. web/ = the app; deploy/web_deploy.sh
+  = build here + rsync to /opt/namusanga/web (Caddy /srv/web); `--caddy` applies Caddyfile/compose.
+- Auto rebuild: systemd USER service namusanga-web-watch on this box (deploy/web_watch.py, polls the
+  Content API every 10 min, 2 GB cap; /etc/systemd was blocked in unattended mode). Log web/.deploy.log.
+- Content API key: Ghost integration "Next.js site (static build)", key in web/.env.local
+  (deploy/ghost_content_key.py logs in to the origin directly; Cloudflare challenges /session).
+- Ghost still serves /ghost/, /content/, /members/, /p/ (previews, via theme/), /public/, /assets/,
+  sitemaps, RSS, robots.txt; old-URL 301s moved from redirects.yaml into the Caddyfile.
+- Reposition copy is LIVE with it (hero, resume, First principles card, psiEngine last); HOLD
+  switches off (web/lib/siteData.ts `holds`). Ghost-side admin sheet still unapplied.
+- Verify: python3 -I deploy/web_verify.py (35/35 at switch). Rollback snapshot: deploy/rollback-2026-12-04/.
+- AGENTS.md rewrite blocked (protected file): proposal in deploy/AGENTS-proposed-2026-12-04.md.
+
+## ML/DL repositioning (2026-12-01): branch reposition-ml-2026-12-01, theme NOT deployed (copy went live via Next.js 12-04)
 - Copy from JobHunt worktree CHANGELOG (SITE COPY), identity line = hero h1. Theme: hero (tagline,
   statement h1, sub, location), resume.hbs (summaries, Calc 1A, MITx DL in progress, 15-skill stack),
   First principles external card (partials/project-first-principles.hbs, GitHub until the series is
@@ -55,7 +70,8 @@ Open: origin 45.77.53.204 answers directly (rules bypassable); managed robots.tx
   unattended-upgrades + 04:00 UTC auto-reboot, sysctl, Docker log rotation.
   Cloudflare (token in repo .env, zone bc2f67d3...): A apex + www -> 45.77.53.204 PROXIED,
   SSL Full (strict), min TLS 1.2, Always-HTTPS on. MX/SPF/DKIM/DMARC (Zoho mail) untouched.
-  Theme deploy to prod: `GHOST_API=https://namusanga.com python3 -I deploy/theme_deploy.py`
+  Theme deploy to prod (since 12-04 the theme only renders editor previews at /p/; the public
+  site is web/, deployed with deploy/web_deploy.sh): `GHOST_API=https://namusanga.com python3 -I deploy/theme_deploy.py`
   (deploy/.admin-key is valid on prod: same DB). Owner login = same as dev secrets file.
   Staff device verification OFF (no SMTP yet); admin protected by password only.
 - Dev stack (below) still runs on this box; stop it once Nich no longer needs the tunnel preview.

@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+# Written by scripts/ghost-fetch.mjs at every build (Ghost content snapshot)
+content/
+# Ghost Content API key (deploy/ghost_content_key.py writes it)
+.env*.local
+.env
+# web_watch.py state and build logs
+.watch-state.json
+.deploy.log
+public/ghost-cards/
+.deploy.lock
+.deployed-fingerprint

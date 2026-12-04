@@ -4,3 +4,20 @@ _site/
 .jekyll-metadata
 Gemfile.lock
 /vendor/
+
+# Ghost rebuild
+deploy/.env
+node_modules/
+*.zip
+deploy/.admin-key
+
+# agent SSH key for small-vps (never commit)
+.ssh/
+
+# Cloudflare token (repo root)
+.env
+
+# Next.js rebuild: only the side-by-side composites are committed
+deploy/nextjs-rebuild-screenshots/*
+!deploy/nextjs-rebuild-screenshots/compare-*.jpg
+deploy/__pycache__/

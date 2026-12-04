@@ -1,0 +1,49 @@
+# namusanga.com: Ghost 6 + MySQL 8.4. Same file runs on the dev box and the production server.
+# Settings come from deploy/.env (copy .env.example). Ports are NOT published here; the
+# override file for each host decides where Ghost listens.
+services:
+  ghost:
+    image: ghost:6-alpine
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      url: ${GHOST_URL}
+      database__client: mysql
+      database__connection__host: db
+      database__connection__user: ghost
+      database__connection__password: ${MYSQL_PASSWORD}
+      database__connection__database: ghost
+      mail__transport: ${MAIL_TRANSPORT:-Direct}
+      mail__from: ${MAIL_FROM:-}
+      mail__options__service: ${MAIL_SERVICE:-}
+      mail__options__host: ${MAIL_HOST:-}
+      mail__options__port: ${MAIL_PORT:-587}
+      mail__options__auth__user: ${MAIL_USER:-}
+      mail__options__auth__pass: ${MAIL_PASS:-}
+      NODE_ENV: production
+    volumes:
+      - ghost-content:/var/lib/ghost/content
+    # The theme is not mounted: deploy/theme-deploy.py zips ../theme and uploads it through the
+    # Admin API, which is the same path production uses.
+
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ghost
+      MYSQL_USER: ghost
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - ghost-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  ghost-content:
+  ghost-db:

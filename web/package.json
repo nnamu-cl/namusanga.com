@@ -1,0 +1,30 @@
+{
+  "name": "namusanga-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "namusanga.com: the Naru Next.js template (Envato Elements licence) as a static export, content from Ghost (headless) at build time.",
+  "scripts": {
+    "fetch": "node scripts/ghost-fetch.mjs",
+    "build": "node scripts/ghost-fetch.mjs && next build && node scripts/check-export.mjs",
+    "preview": "python3 -m http.server 3100 --bind 127.0.0.1 --directory out",
+    "dev": "next dev -p 3100 -H 127.0.0.1"
+  },
+  "dependencies": {
+    "next": "15.5.29",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "katex": "0.19.1",
+    "postcss": "^8",
+    "prismjs": "1.30.0",
+    "tailwindcss": "3.4.19",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=26.14.0"
+  }
+}

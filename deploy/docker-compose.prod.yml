@@ -33,6 +33,8 @@ services:
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./gpus:/srv/gpus:ro
+      # Next.js static export of the site (deploy/web_deploy.sh rsyncs web/out here).
+      - ./web:/srv/web:ro
       - caddy-data:/data
       - caddy-config:/config
 

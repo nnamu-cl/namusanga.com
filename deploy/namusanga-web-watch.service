@@ -1,0 +1,26 @@
+# Rebuild trigger for namusanga.com (Next.js static export, content from Ghost).
+# Runs on the BUILD box (not the VPS) as a systemd USER service of root (root lingers, so it
+# runs without a login and starts at boot). Install / update:
+#   mkdir -p ~/.config/systemd/user && cp deploy/namusanga-web-watch.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload && systemctl --user enable --now namusanga-web-watch
+# Logs: journalctl --user -u namusanga-web-watch -f   (deploy output: web/.deploy.log)
+# Stop: systemctl --user disable --now namusanga-web-watch
+[Unit]
+Description=namusanga.com: poll Ghost every 10 min, rebuild + deploy the Next.js site on change
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/root/namusanga.com
+ExecStart=/usr/bin/python3 -I /root/namusanga.com/deploy/web_watch.py
+Environment=WATCH_INTERVAL=600
+Restart=always
+RestartSec=60
+# A build peaks near 1 GB across Next's worker processes; cap it so it can never starve the box.
+MemoryHigh=1536M
+MemoryMax=2G
+CPUQuota=200%
+Nice=10
+
+[Install]
+WantedBy=default.target
